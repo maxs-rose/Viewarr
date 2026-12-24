@@ -10,14 +10,14 @@ public sealed class DownloadManager(
     IDownloadManager downloadManager,
     Aria2Lib aria2)
 {
-    public async Task<Guid> AddUri(string uri, string? dir, CancellationToken ct)
+    public async Task<Guid> AddUri(string uri, string dir, CancellationToken ct)
     {
-        return await new DownloadCommand(DownloadType.Magnet, uri, dir ?? Directory.CreateTempSubdirectory().Name).QueueJobAsync(ct: ct);
+        return await new DownloadCommand(DownloadType.Magnet, uri, dir).QueueJobAsync(ct: ct);
     }
 
-    public async Task<Guid> AddTorrent(byte[] torrent, string? dir, CancellationToken ct)
+    public async Task<Guid> AddTorrent(byte[] torrent, string dir, CancellationToken ct)
     {
-        return await new DownloadCommand(DownloadType.Torrent, string.Empty, dir ?? Directory.CreateTempSubdirectory().FullName)
+        return await new DownloadCommand(DownloadType.Torrent, string.Empty, dir)
         {
             Torrent = torrent
         }.QueueJobAsync(ct: ct);
