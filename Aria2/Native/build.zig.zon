@@ -1,0 +1,21 @@
+.{
+    .name = .Native,
+    .version = "0.0.0",
+    .fingerprint = 0xc72418812c3dba05,
+    .minimum_zig_version = "0.15.2",
+    .dependencies = .{
+        .aria2 = .{
+            .url = "git+https://github.com/motrixapp/aria2.git?ref=v1.37.0-motrix.29#f3bbc9d7f0d225087c186df700817bd3d3bac1fd",
+            .hash = "N-V-__8AAJ578ABK0efi342C1cq7-fAOLyWBEm4taG2kvtX5",
+        },
+        .wslay = .{
+            .url = "git+https://github.com/tatsuhiro-t/wslay.git#0e7d106ff89ad6638090fd811a9b2e4c5dda8d40",
+            .hash = "N-V-__8AAOPWBAD3F9QdJNQxXVNMd7oMZzRQ6FQMjYvT4EjX",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}

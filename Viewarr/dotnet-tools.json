@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "isRoot": true,
+  "tools": {
+    "fastendpoints.generator.cli": {
+      "version": "9.1.0-beta.10",
+      "commands": [
+        "fastendpoints-generator"
+      ],
+      "rollForward": false
+    }
+  }
+}

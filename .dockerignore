@@ -1,0 +1,41 @@
+# Build output and caches. These are platform specific and are always rebuilt inside the image.
+**/bin
+**/obj
+**/.zig-cache
+**/zig-out
+**/zig-pkg
+**/TestResults
+
+# Runtime data. Only the root directory: Viewarr/Modules/Downloads is source code.
+/Downloads
+
+# Docker files, so that editing them doesn't invalidate the COPY layers
+**/.dockerignore
+**/Dockerfile*
+**/docker-compose*
+**/compose*.y*ml
+
+# Source control, IDEs and OS files
+**/.git
+**/.gitignore
+**/.gitattributes
+**/.github
+**/.claude
+**/.idea
+**/.vs
+**/.vscode
+**/*.user
+**/.DS_Store
+**/Thumbs.db
+
+# Local configuration and secrets
+**/.env
+**/.env.*
+**/secrets.dev.yaml
+**/*.pfx
+
+# Not part of the application
+/AriaTest
+**/*.md
+**/*.log
+LICENSE

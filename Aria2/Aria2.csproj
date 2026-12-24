@@ -1,0 +1,44 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <IsAotCompatible>true</IsAotCompatible>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <AssemblyAttribute Include="System.Runtime.CompilerServices.DisableRuntimeMarshallingAttribute"/>
+    </ItemGroup>
+
+    <PropertyGroup>
+        <ZigOptimize>Debug</ZigOptimize>
+        <ZigOptimize Condition="'$(Configuration)' == 'Release'">ReleaseSafe</ZigOptimize>
+        <ZigOutput>zig-out/$(ZigOptimize)</ZigOutput>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+        <Aria2Lib>Native/$(ZigOutput)/bin/aria2.dll</Aria2Lib>
+        <Aria2LibName>aria2lib.dll</Aria2LibName>
+    </PropertyGroup>
+    <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
+        <Aria2Lib>Native/$(ZigOutput)/lib/libaria2.so</Aria2Lib>
+        <Aria2LibName>libaria2lib.so</Aria2LibName>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <DefaultItemExcludes>$(DefaultItemExcludes);Native/zig-out/**;Native/.zig-cache/**</DefaultItemExcludes>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ZigSources Include="Native/src/**/*;Native/build.zig;Native/build.zig.zon;"/>
+        <UpToDateCheckInput Include="@(ZigSources)" Visible="False"/>
+        <UpToDateCheckBuilt Include="$(Aria2Lib)" Visible="False"/>
+        <None Include="$(Aria2Lib)" Link="$(Aria2LibName)" CopyToOutputDirectory="PreserveNewest" Visible="False"/>
+    </ItemGroup>
+
+    <Target Name="BuildZig" BeforeTargets="BeforeBuild" Inputs="@(ZigSources)" Outputs="$(Aria2Lib)">
+        <Exec Command="zig build -Doptimize=$(ZigOptimize) --prefix $(ZigOutput) $(ZigArgs)" WorkingDirectory="$(MSBuildProjectDirectory)/Native"/>
+        <Touch Files="$(Aria2Lib)"/>
+    </Target>
+</Project>
