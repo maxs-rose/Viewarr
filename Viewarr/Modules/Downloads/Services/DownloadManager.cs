@@ -12,7 +12,12 @@ public sealed class DownloadManager(
 {
     public async Task<Guid> AddUri(string uri, string dir, CancellationToken ct)
     {
-        return await new DownloadCommand(DownloadType.Magnet, uri, dir).QueueJobAsync(ct: ct);
+        if (uri.StartsWith("magnet:"))
+            return await new DownloadCommand(DownloadType.Magnet, uri, dir).QueueJobAsync(ct: ct);
+        if (uri.StartsWith("http://") || uri.StartsWith("https://"))
+            return await new DownloadCommand(DownloadType.Direct, uri, dir).QueueJobAsync(ct: ct);
+
+        throw new ArgumentException("Invalid uri must start with one of 'magnet:', 'http://', or 'https://'", nameof(uri));
     }
 
     public async Task<Guid> AddTorrent(byte[] torrent, string dir, CancellationToken ct)
