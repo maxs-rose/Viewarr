@@ -44,7 +44,12 @@ public enum DownloadType
     Torrent
 }
 
-public sealed class DownloadJob(ILogger<DownloadJob> logger, IJobTracker<DownloadCommand> tracker, Aria2Lib aria2) : ICommandHandler<DownloadCommand, DownloadResult>
+public sealed class DownloadJob(
+    ILogger<DownloadJob> logger,
+    IJobTracker<DownloadCommand> tracker,
+    Aria2Lib aria2,
+    IHostApplicationLifetime lifetime
+) : ICommandHandler<DownloadCommand, DownloadResult>
 {
     private static readonly TimeSpan ProgressInterval = TimeSpan.FromSeconds(1);
 
@@ -54,8 +59,8 @@ public sealed class DownloadJob(ILogger<DownloadJob> logger, IJobTracker<Downloa
 
         await using var cancel = ct.Register(() =>
         {
-            logger.LogInformation("Direct download job cancelled");
-            download.Status = DownloadJobStatus.Cancelled;
+            logger.LogInformation("Download job cancelled");
+            download.Status = lifetime.ApplicationStopping.IsCancellationRequested ? DownloadJobStatus.Pending : DownloadJobStatus.Cancelled;
             aria2.CancelDownload(command.TrackingID);
 
             tracker.StoreJobResultAsync(command.TrackingID, download, CancellationToken.None).GetAwaiter().GetResult();
