@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Aria2.Interop;
@@ -36,6 +37,16 @@ public sealed unsafe class Aria2Lib : IDisposable
 
     // The other nodes don't answer over IPv6.
     private static readonly string[] DhtBootstrapNodes6 = ["dht.libtorrent.org:25401"];
+
+    public static readonly string Version = "1.37.0";
+
+    public static readonly ImmutableArray<string> Features =
+    [
+        "BitTorrent",
+        "HTTPS",
+        "Message Digest",
+        "XML-RPC"
+    ];
 
     private readonly Dictionary<ulong, PendingDownload> _downloads = [];
 

@@ -2,6 +2,7 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Serialization;
+using Aria2;
 using FastEndpoints;
 using Microsoft.Extensions.Options;
 using Viewarr.Modules.Downloads.Contracts.Requests;
@@ -12,14 +13,14 @@ using Viewarr.Modules.Downloads.Services;
 
 namespace Viewarr.Modules.Downloads.Endpoints;
 
-public sealed class Aria2XmlRpcProxy(DownloadManager manager, IOptions<DownloadConfig> options) : Endpoint<Aria2XmlRpcRequest>
+public sealed class Aria2XmlRpcProxyEndpoint(DownloadManager manager, IOptions<DownloadConfig> options) : Endpoint<Aria2XmlRpcRequest>
 {
     private static readonly XmlSerializer Serializer = new(typeof(MethodResponse));
     private static readonly XmlSerializerNamespaces SerializerNamespaces;
     private static readonly XmlWriterSettings Settings;
     private readonly DownloadConfig _config = options.Value;
 
-    static Aria2XmlRpcProxy()
+    static Aria2XmlRpcProxyEndpoint()
     {
         SerializerNamespaces = new XmlSerializerNamespaces();
         SerializerNamespaces.Add("", "");
@@ -45,10 +46,9 @@ public sealed class Aria2XmlRpcProxy(DownloadManager manager, IOptions<DownloadC
 
         IXmlRpcResponse response = req switch
         {
-            Aria2XmlVersion => new Aria2GetVersionResponse("1.37.0", ["BitTorrent", "HTTPS", "Message Digest", "XML-RPC"]),
-            Aria2XmlAddUri addUri => new Aria2GidResponse(await manager.AddUri(addUri.Uri, string.IsNullOrWhiteSpace(addUri.Dir) ? _config.DefaultPath : addUri.Dir, ct)),
-            Aria2XmlAddTorrent addTorrent => new Aria2GidResponse(await manager.AddTorrent(addTorrent.TorrentBytes,
-                string.IsNullOrWhiteSpace(addTorrent.Dir) ? _config.DefaultPath : addTorrent.Dir, ct)),
+            Aria2XmlVersion => new Aria2GetVersionResponse(Aria2Lib.Version, Aria2Lib.Features),
+            Aria2XmlAddUri addUri => new Aria2GidResponse(await manager.AddUri(addUri.Uri, _config.PathOrDefault(addUri.Dir), ct)),
+            Aria2XmlAddTorrent addTorrent => new Aria2GidResponse(await manager.AddTorrent(addTorrent.TorrentBytes, _config.PathOrDefault(addTorrent.Dir), ct)),
             Aria2XmlGetGlobalOption => new Aria2GetGlobalOptionResponse(_config.DefaultPath),
             Aria2XmlForceRemove forceRemove => await manager.CancelDownload(forceRemove.Id, ct) ? new Aria2GidResponse(forceRemove.Id) : new XmlRpcFaultResponse(1, "Failed to cancel dowload"),
             Aria2XmlRemoveDownloadResult removeFiles => await manager.RemoveDownloadResult(removeFiles.Id, false, ct) ? new Aria2OkResponse() : new XmlRpcFaultResponse(1, "Failed to delete files"),
