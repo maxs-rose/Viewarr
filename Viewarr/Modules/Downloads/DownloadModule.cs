@@ -14,7 +14,16 @@ public sealed class DownloadModule : IModule
         builder.Services.Configure<DownloadConfig>(builder.Configuration.GetSection(DownloadConfig.ConfigSection));
 
         builder.Services
-            .AddSingleton<Aria2Lib>(x => new Aria2Lib(logger: x.GetRequiredService<ILogger<Aria2Lib>>(), excludedExtensions: x.GetRequiredService<IOptions<DownloadConfig>>().Value.ExcludedExtensions))
+            .AddSingleton<Aria2Lib>(x =>
+            {
+                var config = x.GetRequiredService<IOptions<DownloadConfig>>().Value;
+
+                return new Aria2Lib(
+                    config.DhtStatePath,
+                    config.DhtListenPort,
+                    x.GetRequiredService<ILogger<Aria2Lib>>(),
+                    config.ExcludedExtensions);
+            })
             .AddScoped<DownloadManager>();
     }
 

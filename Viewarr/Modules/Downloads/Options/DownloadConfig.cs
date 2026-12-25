@@ -5,6 +5,8 @@ public sealed record DownloadConfig
     internal const string ConfigSection = "Downloads";
 
     public required string DefaultPath { get; set; }
+    public required string DhtStatePath { get; set; }
+    public short? DhtListenPort { get; set; } = null;
 
     public List<string> ExcludedExtensions { get; set; } = [];
 
