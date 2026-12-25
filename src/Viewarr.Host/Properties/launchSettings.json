@@ -10,7 +10,8 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "DOTNET_ENVIRONMENT": "Development",
         "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21085",
-        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22087"
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22087",
+        "ASPIRE_CONTAINER_RUNTIME": "wslc"
       }
     },
     "http": {
