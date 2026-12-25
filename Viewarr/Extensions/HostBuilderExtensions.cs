@@ -9,6 +9,15 @@ namespace Viewarr.Extensions;
 
 public static class HostBuilderExtensions
 {
+    public static IHostApplicationBuilder AddApplication(this IHostApplicationBuilder builder)
+    {
+        builder.Services
+            .AddScoped<IDownloadManager>(x => x.GetRequiredService<JobStorageProvider>())
+            .AddCommandMiddleware(o => o.Register(typeof(TracedJobMiddleware<,>)));
+
+        return builder;
+    }
+
     public static IHostApplicationBuilder AddModule<T>(this IHostApplicationBuilder builder) where T : IModule
     {
         T.AddModule(builder);
@@ -20,9 +29,6 @@ public static class HostBuilderExtensions
     {
         builder.AddModule<HealthModule>();
         builder.AddModule<DownloadModule>();
-
-        builder.Services.AddCommandMiddleware(o => o.Register(typeof(TracedJobMiddleware<,>)));
-        builder.Services.AddScoped<IDownloadManager>(x => x.GetRequiredService<JobStorageProvider>());
 
         return builder;
     }

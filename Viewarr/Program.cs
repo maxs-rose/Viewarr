@@ -26,7 +26,9 @@ builder.Services
     .AddFastEndpoints(DiscoveredTypes.All)
     .AddJobQueues<JobRecord, JobStorageProvider>();
 
-builder.AddModules();
+builder
+    .AddApplication()
+    .AddModules();
 
 builder.Services.AddOpenTelemetry()
     .WithMetrics(m => m
