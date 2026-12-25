@@ -1,6 +1,7 @@
 namespace Aria2;
 
-internal static class DownloadFiles
+/// <summary>Deletes downloads from disk, including ones that no <see cref="Aria2Lib" /> knows about anymore.</summary>
+public static class DownloadFiles
 {
     // aria2 keeps the state of an unfinished download next to it, in a file with this suffix.
     private const string ControlFileSuffix = ".aria2";

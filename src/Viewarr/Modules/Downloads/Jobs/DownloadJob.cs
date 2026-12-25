@@ -33,6 +33,7 @@ public sealed record DownloadResult : IJobResult
     public long CompletedLength { get; set; }
     public long DownloadSpeed { get; set; }
     public List<string> Files { get; set; } = [];
+    public string Dir { get; set; } = string.Empty;
 
     public bool IsComplete => Status is DownloadJobStatus.Failed or DownloadJobStatus.Finished or DownloadJobStatus.Cancelled;
 }
@@ -55,7 +56,12 @@ public sealed class DownloadJob(
 
     public async Task<DownloadResult> ExecuteAsync(DownloadCommand command, CancellationToken ct)
     {
-        var download = new DownloadResult { Status = DownloadJobStatus.Pending };
+        var download = new DownloadResult
+        {
+            Status = DownloadJobStatus.Pending,
+            Dir = command.OutputDir
+        };
+        await tracker.StoreJobResultAsync(command.TrackingID, download, ct);
 
         await using var cancel = ct.Register(() =>
         {
@@ -65,8 +71,6 @@ public sealed class DownloadJob(
 
             tracker.StoreJobResultAsync(command.TrackingID, download, CancellationToken.None).GetAwaiter().GetResult();
         });
-
-        await tracker.StoreJobResultAsync(command.TrackingID, download, ct);
 
         try
         {

@@ -44,16 +44,10 @@ public sealed class DownloadManager(
 
         try
         {
-            aria2.RemoveDownloadResult(downloadId);
-
-            if (removeFiles)
-            {
-                await aria2.DeleteDownloadAsync(downloadId);
-
-                foreach (var downloadFile in download?.Files ?? [])
-                    if (File.Exists(downloadFile))
-                        File.Delete(downloadFile);
-            }
+            if (!removeFiles)
+                aria2.RemoveDownloadResult(downloadId);
+            else if (!await aria2.DeleteDownloadAsync(downloadId) && download is not null)
+                DownloadFiles.Delete(download.Dir, download.Files);
 
             return true;
         }
