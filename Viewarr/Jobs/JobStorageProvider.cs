@@ -29,7 +29,7 @@ internal sealed class JobStorageProvider : IJobStorageProvider<JobRecord>, IJobR
     public async Task<Dictionary<Guid, DownloadResult>> Downloads(CancellationToken ct)
     {
         return _jobs.Where(x => x.Command is DownloadCommand)
-            .ToDictionary(x => x.TrackingID, x => ((JobResult<DownloadResult>?)x.Result)?.Result ?? new DownloadResult { Status = DownloadJobStatus.Pending });
+            .ToDictionary(x => x.TrackingID, x => (DownloadResult?)x.Result ?? new DownloadResult { Status = DownloadJobStatus.Pending });
     }
 
     public Task StoreJobResultAsync<TResult>(Guid trackingId, TResult result, CancellationToken ct)

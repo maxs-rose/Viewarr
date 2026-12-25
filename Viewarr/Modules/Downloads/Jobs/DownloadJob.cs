@@ -5,7 +5,7 @@ using Viewarr.Jobs;
 
 namespace Viewarr.Modules.Downloads.Jobs;
 
-public sealed record DownloadCommand(DownloadType DownloadType, string Link, string OutputDir) : TracedJob, ITrackableJob<JobResult<DownloadResult>>
+public sealed record DownloadCommand(DownloadType DownloadType, string Link, string OutputDir) : TracedJob, ITrackableJob<DownloadResult>
 {
     /// <summary>The raw .torrent file, for <see cref="DownloadType.Torrent" />.</summary>
     [NotLogged]
@@ -23,7 +23,7 @@ public enum DownloadJobStatus
     Cancelled
 }
 
-public sealed record DownloadResult
+public sealed record DownloadResult : IJobResult
 {
     public DownloadJobStatus Status { get; set; }
 
@@ -33,6 +33,8 @@ public sealed record DownloadResult
     public long CompletedLength { get; set; }
     public long DownloadSpeed { get; set; }
     public List<string> Files { get; set; } = [];
+
+    public bool IsComplete => Status is DownloadJobStatus.Failed or DownloadJobStatus.Finished or DownloadJobStatus.Cancelled;
 }
 
 public enum DownloadType
@@ -42,39 +44,29 @@ public enum DownloadType
     Torrent
 }
 
-public sealed class DownloadJob(ILogger<DownloadJob> logger, IJobTracker<DownloadCommand> tracker, Aria2Lib aria2) : ICommandHandler<DownloadCommand, JobResult<DownloadResult>>
+public sealed class DownloadJob(ILogger<DownloadJob> logger, IJobTracker<DownloadCommand> tracker, Aria2Lib aria2) : ICommandHandler<DownloadCommand, DownloadResult>
 {
     private static readonly TimeSpan ProgressInterval = TimeSpan.FromSeconds(1);
 
-    public async Task<JobResult<DownloadResult>> ExecuteAsync(DownloadCommand command, CancellationToken ct)
+    public async Task<DownloadResult> ExecuteAsync(DownloadCommand command, CancellationToken ct)
     {
         var download = new DownloadResult { Status = DownloadJobStatus.Pending };
-        var result = new JobResult<DownloadResult>(3)
-        {
-            CurrentStep = 1,
-            CurrentStatus = "Pending",
-            Result = download
-        };
 
         await using var cancel = ct.Register(() =>
         {
             logger.LogInformation("Direct download job cancelled");
             download.Status = DownloadJobStatus.Cancelled;
-            result.CurrentStep = 3;
-            result.CurrentStatus = "Cancelled";
             aria2.CancelDownload(command.TrackingID);
 
-            tracker.StoreJobResultAsync(command.TrackingID, result, CancellationToken.None).GetAwaiter().GetResult();
+            tracker.StoreJobResultAsync(command.TrackingID, download, CancellationToken.None).GetAwaiter().GetResult();
         });
 
-        await tracker.StoreJobResultAsync(command.TrackingID, result, ct);
+        await tracker.StoreJobResultAsync(command.TrackingID, download, ct);
 
         try
         {
-            result.CurrentStep = 2;
-            result.CurrentStatus = "Downloading";
             download.Status = DownloadJobStatus.Downloading;
-            await tracker.StoreJobResultAsync(command.TrackingID, result, ct);
+            await tracker.StoreJobResultAsync(command.TrackingID, download, ct);
 
             var downloadTask = StartDownload(command, ct);
 
@@ -82,24 +74,20 @@ public sealed class DownloadJob(ILogger<DownloadJob> logger, IJobTracker<Downloa
             while (await Task.WhenAny(downloadTask, Task.Delay(ProgressInterval, CancellationToken.None)) != downloadTask)
             {
                 await UpdateProgress(command.TrackingID, download);
-                await tracker.StoreJobResultAsync(command.TrackingID, result, ct);
+                await tracker.StoreJobResultAsync(command.TrackingID, download, ct);
             }
 
             var downloadStatus = await downloadTask;
             await UpdateProgress(command.TrackingID, download);
 
             download.Status = downloadStatus == DownloadStatus.Complete ? DownloadJobStatus.Finished : DownloadJobStatus.Failed;
-            result.CurrentStep = 3;
-            result.CurrentStatus = download.Status.ToString();
 
-            return result;
+            return download;
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
             download.Status = DownloadJobStatus.Failed;
-            result.CurrentStep = 3;
-            result.CurrentStatus = "Failed";
-            await tracker.StoreJobResultAsync(command.TrackingID, result, ct);
+            await tracker.StoreJobResultAsync(command.TrackingID, download, ct);
             throw;
         }
     }

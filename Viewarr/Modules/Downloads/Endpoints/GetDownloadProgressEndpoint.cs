@@ -19,7 +19,7 @@ public sealed class GetDownloadProgressEndpoint(IDownloadManager manager, IJobTr
 
         if (!await manager.DownloadExists(id, ct)) return TypedResults.NotFound();
 
-        var result = await jobTracker.GetJobResultAsync<JobResult<DownloadResult>>(id, ct);
+        var result = await jobTracker.GetJobResultAsync<DownloadResult>(id, ct);
 
         if (result is null) return TypedResults.Ok("Pending");
 
