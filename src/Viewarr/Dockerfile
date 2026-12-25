@@ -1,4 +1,4 @@
-# Build from the repository root: docker build -f Viewarr/Dockerfile -t viewarr .
+# Build from the repository root: docker build -f src/Viewarr/Dockerfile -t viewarr .
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 USER $APP_UID
@@ -6,11 +6,11 @@ WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
 
-# The .NET SDK plus what Aria2/Native needs: zig, and the OpenSSL headers that aria2 links against.
+# The .NET SDK plus what src/Aria2/Native needs: zig, and the OpenSSL headers that aria2 links against.
 # The matching libssl runtime library already ships in the aspnet image.
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS toolchain
 ARG TARGETARCH
-# Keep in step with minimum_zig_version in Aria2/Native/build.zig.zon.
+# Keep in step with minimum_zig_version in src/Aria2/Native/build.zig.zon.
 # The checksums come from https://ziglang.org/download/index.json
 ARG ZIG_VERSION=0.15.2
 ARG ZIG_SHA256_AMD64=02aa270f183da276e5b5920b1dac44a63f1a49e55050ebde3aecc9eb82f93239
@@ -45,21 +45,21 @@ ARG BUILD_CONFIGURATION=Release
 # -Dtarget: 2.42 is the newest glibc that zig 0.15.2 knows. The image has a newer one, which runs such binaries fine,
 #           but zig warns when it has to fall back by itself.
 ENV ZigArgs="-Dcpu=baseline -Dtarget=native-native-gnu.2.42 --search-prefix /opt/openssl"
-WORKDIR /src
+WORKDIR /repo
 COPY ["Directory.Build.props", "./"]
 # The native library is slow to compile, so it gets its own layer that only changes with its sources.
-COPY ["Aria2/Aria2.csproj", "Aria2/"]
-COPY ["Aria2/Native/", "Aria2/Native/"]
+COPY ["src/Aria2/Aria2.csproj", "src/Aria2/"]
+COPY ["src/Aria2/Native/", "src/Aria2/Native/"]
 # A shared library links even when symbols are missing, and would only fail once loaded, so ldd checks for that here.
 RUN --mount=type=cache,target=/root/.cache/zig \
-    --mount=type=cache,target=/src/Aria2/Native/.zig-cache \
-    dotnet msbuild "Aria2/Aria2.csproj" -t:BuildZig -p:Configuration=$BUILD_CONFIGURATION \
-    && ldd -r Aria2/Native/zig-out/*/lib/libaria2.so > /tmp/ldd.txt 2>&1 \
+    --mount=type=cache,target=/repo/src/Aria2/Native/.zig-cache \
+    dotnet msbuild "src/Aria2/Aria2.csproj" -t:BuildZig -p:Configuration=$BUILD_CONFIGURATION \
+    && ldd -r src/Aria2/Native/zig-out/*/lib/libaria2.so > /tmp/ldd.txt 2>&1 \
     && ! grep -E "undefined symbol|not found" /tmp/ldd.txt
-COPY ["Viewarr/Viewarr.csproj", "Viewarr/"]
-RUN dotnet restore "Viewarr/Viewarr.csproj"
+COPY ["src/Viewarr/Viewarr.csproj", "src/Viewarr/"]
+RUN dotnet restore "src/Viewarr/Viewarr.csproj"
 COPY . .
-WORKDIR "/src/Viewarr"
+WORKDIR "/repo/src/Viewarr"
 RUN dotnet build "./Viewarr.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 FROM build AS publish

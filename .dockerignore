@@ -6,7 +6,7 @@
 **/zig-pkg
 **/TestResults
 
-# Runtime data. Only the root directory: Viewarr/Modules/Downloads is source code.
+# Runtime data. Only the root directory: src/Viewarr/Modules/Downloads is source code.
 /Downloads
 
 # Docker files, so that editing them doesn't invalidate the COPY layers

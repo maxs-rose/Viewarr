@@ -1,4 +1,6 @@
 <Solution>
-  <Project Path="Aria2/Aria2.csproj" />
-  <Project Path="Viewarr/Viewarr.csproj" />
+    <Folder Name="/src/">
+        <Project Path="src/Aria2/Aria2.csproj"/>
+        <Project Path="src/Viewarr/Viewarr.csproj"/>
+    </Folder>
 </Solution>
