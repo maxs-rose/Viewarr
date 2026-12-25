@@ -1,14 +1,9 @@
 using FastEndpoints;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Viewarr.Modules.Downloads.Contracts.Requests;
 using Viewarr.Modules.Downloads.Services;
 
 namespace Viewarr.Modules.Downloads.Endpoints;
-
-public sealed record RemoveDownloadRequest([property: RouteParam] Guid DownloadId)
-{
-    [QueryParam]
-    public bool? RemoveFiles { get; set; } = false;
-}
 
 public sealed class RemoveDownloadEndpoint(DownloadManager manager) : Endpoint<RemoveDownloadRequest, Accepted>
 {
