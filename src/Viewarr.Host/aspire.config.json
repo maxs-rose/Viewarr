@@ -1,0 +1,8 @@
+{
+  "appHost": {
+    "path": "Viewarr.Host/Viewarr.Host.csproj"
+  },
+  "sdk": {
+    "version": "17.0.2"
+  }
+}
