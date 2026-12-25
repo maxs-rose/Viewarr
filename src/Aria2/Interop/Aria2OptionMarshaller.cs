@@ -16,6 +16,13 @@ internal static unsafe class Aria2OptionMarshaller
             (nint)Utf8StringMarshaller.ConvertToUnmanaged(managed.Value));
     }
 
+    public static Aria2Option ConvertToManaged(NativeKeyVal unmanaged)
+    {
+        return new Aria2Option(
+            Utf8StringMarshaller.ConvertToManaged((byte*)unmanaged.Key)!,
+            Utf8StringMarshaller.ConvertToManaged((byte*)unmanaged.Value)!);
+    }
+
     public static void Free(NativeKeyVal unmanaged)
     {
         Utf8StringMarshaller.Free((byte*)unmanaged.Key);
