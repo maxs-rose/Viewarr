@@ -46,6 +46,7 @@ ARG BUILD_CONFIGURATION=Release
 #           but zig warns when it has to fall back by itself.
 ENV ZigArgs="-Dcpu=baseline -Dtarget=native-native-gnu.2.42 --search-prefix /opt/openssl"
 WORKDIR /src
+COPY ["Directory.Build.props", "./"]
 # The native library is slow to compile, so it gets its own layer that only changes with its sources.
 COPY ["Aria2/Aria2.csproj", "Aria2/"]
 COPY ["Aria2/Native/", "Aria2/Native/"]
