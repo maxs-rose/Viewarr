@@ -27,10 +27,10 @@ pub fn build(b: *std.Build) void {
         .files = if (target.result.os.tag == .windows) &aria2_sources_windows else &aria2_sources_linux,
         .flags = if (target.result.os.tag == .windows) &aria2_flags_windows else &aria2_flags_linux,
     });
-    // These stand in for the aria2 sources of the same name, so they need aria2's own flags.
+    // These replace aria2 sources of the same name or use its internals, so they need aria2's own flags.
     mod.addCSourceFiles(.{
         .root = b.path("src"),
-        .files = &.{ "BtSetup.cpp", "DHTSetup.cpp", "Logger.cpp" },
+        .files = &.{ "BtSetup.cpp", "DHTSetup.cpp", "DHTStats.cpp", "Logger.cpp" },
         .flags = if (target.result.os.tag == .windows) &aria2_flags_windows else &aria2_flags_linux,
     });
     mod.addCSourceFile(.{ .file = b.path("src/aria2.cpp"), .flags = &.{ "-std=c++20", "-Wall", "-Wextra" } });

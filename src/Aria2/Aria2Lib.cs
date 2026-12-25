@@ -185,6 +185,18 @@ public sealed unsafe class Aria2Lib : IDisposable
         return completion.Task;
     }
 
+    /// <summary>Counts the known DHT nodes. There are none until the first torrent or magnet link starts the DHT.</summary>
+    public Task<DhtNodeCount> GetDhtNodeCountAsync()
+    {
+        ObjectDisposedException.ThrowIf(_disposed != 0, this);
+
+        var completion = new TaskCompletionSource<DhtNodeCount>(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (!TryPost(() => GetDhtNodeCount(completion)))
+            throw new ObjectDisposedException(GetType().FullName);
+
+        return completion.Task;
+    }
+
     public void RemoveDownloadResult(Guid downloadId)
     {
         TryPost(() =>
@@ -467,6 +479,21 @@ public sealed unsafe class Aria2Lib : IDisposable
                 info = info with { Torrent = download.Torrent ?? info.Torrent };
 
             completion.SetResult(info);
+        }
+        catch (Exception ex)
+        {
+            completion.SetException(ex);
+        }
+    }
+
+    private static void GetDhtNodeCount(TaskCompletionSource<DhtNodeCount> completion)
+    {
+        try
+        {
+            if (NativeMethods.GetDhtNodeCount(out var ipv4, out var ipv6) != 0)
+                throw new InvalidOperationException("aria2 failed to count the DHT nodes.");
+
+            completion.SetResult(new DhtNodeCount(ipv4, ipv6));
         }
         catch (Exception ex)
         {

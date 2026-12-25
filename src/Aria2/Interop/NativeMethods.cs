@@ -115,6 +115,10 @@ internal static unsafe partial class NativeMethods
     [LibraryImport(LibraryName)]
     public static partial void GetGlobalStat(nint session, out NativeGlobalStat stat);
 
+    /// <summary>Counts the nodes in the DHT routing tables. Must be called on the engine thread.</summary>
+    [LibraryImport(LibraryName)]
+    public static partial int GetDhtNodeCount(out int ipv4, out int ipv6);
+
     // Download handles
 
     [LibraryImport(LibraryName)]
