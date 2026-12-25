@@ -1,9 +1,16 @@
 using FastEndpoints;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Viewarr.Modules.Downloads.Services;
 
 namespace Viewarr.Modules.Downloads.Endpoints;
 
-public sealed class RemoveDownloadEndpoint(DownloadManager manager) : EndpointWithoutRequest<string>
+public sealed record RemoveDownloadRequest([property: RouteParam] Guid DownloadId)
+{
+    [QueryParam]
+    public bool? RemoveFiles { get; set; } = false;
+}
+
+public sealed class RemoveDownloadEndpoint(DownloadManager manager) : Endpoint<RemoveDownloadRequest, Accepted>
 {
     public override void Configure()
     {
@@ -11,11 +18,10 @@ public sealed class RemoveDownloadEndpoint(DownloadManager manager) : EndpointWi
         Group<DownloadGroup>();
     }
 
-    public override async Task<string> ExecuteAsync(CancellationToken ct)
+    public override async Task<Accepted> ExecuteAsync(RemoveDownloadRequest req, CancellationToken ct)
     {
-        var id = Route<Guid>("downloadId");
-        await manager.RemoveDownloadResult(id, ct);
+        await manager.RemoveDownloadResult(req.DownloadId, req.RemoveFiles ?? false, ct);
 
-        return "Deleted";
+        return TypedResults.Accepted((string?)null);
     }
 }

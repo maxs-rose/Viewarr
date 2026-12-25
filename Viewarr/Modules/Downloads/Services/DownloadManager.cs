@@ -30,14 +30,25 @@ public sealed class DownloadManager(
         return true;
     }
 
-    public async Task<bool> RemoveDownloadResult(Guid id, CancellationToken ct)
+    public async Task<bool> RemoveDownloadResult(Guid id, bool removeFiles, CancellationToken ct)
     {
+        var download = await downloadManager.Download(id, ct);
+
         if (await downloadManager.RemoveDownload(id, ct) is not { } downloadId)
             return false;
 
         try
         {
             aria2.RemoveDownloadResult(downloadId);
+
+            if (removeFiles)
+            {
+                await aria2.DeleteDownloadAsync(downloadId);
+
+                foreach (var downloadFile in download?.Files ?? [])
+                    if (File.Exists(downloadFile))
+                        File.Delete(downloadFile);
+            }
 
             return true;
         }

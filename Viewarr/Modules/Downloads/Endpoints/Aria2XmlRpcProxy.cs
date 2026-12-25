@@ -51,7 +51,7 @@ public sealed class Aria2XmlRpcProxy(DownloadManager manager, IOptions<DownloadC
                 string.IsNullOrWhiteSpace(addTorrent.Dir) ? _config.DefaultPath : addTorrent.Dir, ct)),
             Aria2XmlGetGlobalOption => new Aria2GetGlobalOptionResponse(_config.DefaultPath),
             Aria2XmlForceRemove forceRemove => await manager.CancelDownload(forceRemove.Id, ct) ? new Aria2GidResponse(forceRemove.Id) : new XmlRpcFaultResponse(1, "Failed to cancel dowload"),
-            Aria2XmlRemoveDownloadResult removeFiles => await manager.RemoveDownloadResult(removeFiles.Id, ct) ? new Aria2OkResponse() : new XmlRpcFaultResponse(1, "Failed to delete files"),
+            Aria2XmlRemoveDownloadResult removeFiles => await manager.RemoveDownloadResult(removeFiles.Id, false, ct) ? new Aria2OkResponse() : new XmlRpcFaultResponse(1, "Failed to delete files"),
             Aria2XmlTellStatus status => await manager.GetDownload(status.Id, ct) is { } download
                 ? new Aria2StatusResponse(status.Id, download)
                 : new XmlRpcFaultResponse(1, $"No such download for GID#{status.Id}"),

@@ -26,6 +26,14 @@ internal sealed class JobStorageProvider : IJobStorageProvider<JobRecord>, IJobR
         return ((DownloadCommand)jobDetails.Command).TrackingID;
     }
 
+    public async Task<DownloadResult?> Download(Guid id, CancellationToken ct)
+    {
+        return _jobs.Where(x => x.Command is DownloadCommand)
+            .Where(x => x.TrackingID == id)
+            .Select(x => (DownloadResult?)x.Result)
+            .FirstOrDefault();
+    }
+
     public async Task<Dictionary<Guid, DownloadResult>> Downloads(CancellationToken ct)
     {
         return _jobs.Where(x => x.Command is DownloadCommand)
