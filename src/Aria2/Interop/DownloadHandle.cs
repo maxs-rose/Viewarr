@@ -22,7 +22,7 @@ internal readonly unsafe ref struct DownloadHandle(nint handle) : IDisposable
 
     public NativeErrorCode GetErrorCode() => (NativeErrorCode)NativeMethods.DownloadHandleGetErrorCode(handle);
 
-    public string GetDirectory() => TakeString(NativeMethods.DownloadHandleGetDir(handle)) ?? "";
+    public string GetDirectory() => NativeMethods.DownloadHandleGetDir(handle) ?? "";
 
     public DownloadInfo GetInfo(Guid id)
     {
@@ -40,7 +40,7 @@ internal readonly unsafe ref struct DownloadHandle(nint handle) : IDisposable
             NativeMethods.DownloadHandleGetConnections(handle),
             NativeMethods.DownloadHandleGetPieceLength(handle),
             NativeMethods.DownloadHandleGetNumPieces(handle),
-            TakeString(NativeMethods.DownloadHandleGetBitfieldHex(handle)),
+            NullIfEmpty(NativeMethods.DownloadHandleGetBitfieldHex(handle)),
             stopped ? NativeMethods.DownloadHandleGetErrorCode(handle) : null,
             GetDirectory(),
             GetFiles(),
@@ -82,7 +82,7 @@ internal readonly unsafe ref struct DownloadHandle(nint handle) : IDisposable
     /// <summary>Only has the info hash once the download has stopped.</summary>
     public TorrentInfo? GetTorrent()
     {
-        if (TakeString(NativeMethods.DownloadHandleGetInfoHashHex(handle)) is not { } infoHash)
+        if (NullIfEmpty(NativeMethods.DownloadHandleGetInfoHashHex(handle)) is not { } infoHash)
             return null;
 
         NativeMethods.DownloadHandleGetBtMetaInfo(handle, out var info);
@@ -118,19 +118,6 @@ internal readonly unsafe ref struct DownloadHandle(nint handle) : IDisposable
             : null;
 
     private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
-
-    /// <summary>Copies and releases a native string, treating an empty one as missing.</summary>
-    private static string? TakeString(nint value)
-    {
-        try
-        {
-            return NullIfEmpty(Marshal.PtrToStringUTF8(value));
-        }
-        finally
-        {
-            NativeMethods.FreeString(value);
-        }
-    }
 
     /// <summary>The paths of the files in the download, except those aria2 has not named yet.</summary>
     public string[] GetFilePaths()

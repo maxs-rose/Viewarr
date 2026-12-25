@@ -58,7 +58,7 @@ public sealed unsafe class Aria2Lib : IDisposable
     private readonly List<(PendingDownload Download, TaskCompletionSource<bool> Completion)> _pendingDeletes = [];
     private readonly Queue<Action> _pendingWork = new();
 
-    private readonly (string Key, string Value)[] _sessionOptions;
+    private readonly Aria2Option[] _sessionOptions;
     private readonly TaskCompletionSource _sessionStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     // _pendingWork and _engineStopped are guarded by _workLock; everything else below is engine-thread only.
@@ -232,7 +232,7 @@ public sealed unsafe class Aria2Lib : IDisposable
     }
 
     private Task<DownloadStatus> AddAsync(
-        Action<PendingDownload, List<(string Key, string Value)>> start,
+        Action<PendingDownload, Aria2Option[]> start,
         string downloadDirectory,
         IEnumerable<string> trackers,
         IProgress<DownloadProgress>? progress,
@@ -245,14 +245,14 @@ public sealed unsafe class Aria2Lib : IDisposable
         if (cancellationToken.IsCancellationRequested)
             return Task.FromCanceled<DownloadStatus>(cancellationToken);
 
-        List<(string Key, string Value)> options = [("dir", downloadDirectory)];
+        List<Aria2Option> options = [new("dir", downloadDirectory)];
         if (string.Join(',', trackers.Where(t => !string.IsNullOrWhiteSpace(t))) is { Length: > 0 } trackerList)
-            options.Add(("bt-tracker", trackerList));
+            options.Add(new Aria2Option("bt-tracker", trackerList));
 
         var download = new PendingDownload(downloadId, progress);
         download.CancellationRegistration = cancellationToken.Register(() => TryPost(() => Cancel(download, cancellationToken)));
 
-        if (!TryPost(() => start(download, options)))
+        if (!TryPost(() => start(download, [..options])))
             throw new ObjectDisposedException(GetType().FullName);
 
         return download.Task;
@@ -266,9 +266,8 @@ public sealed unsafe class Aria2Lib : IDisposable
             if (_logger is not null)
                 NativeMethods.SetLogCallback(&OnLogMessage, GCHandle<Aria2Lib>.ToIntPtr(_selfHandle));
 
-            using var options = new NativeOptions(_sessionOptions);
             _session = NativeMethods.SessionNew(
-                options.Items, options.Items.Length,
+                _sessionOptions, _sessionOptions.Length,
                 1, 0,
                 &OnDownloadEvent, GCHandle<Aria2Lib>.ToIntPtr(_selfHandle));
 
@@ -337,13 +336,12 @@ public sealed unsafe class Aria2Lib : IDisposable
         }
     }
 
-    private void StartUri(PendingDownload download, string uri, List<(string Key, string Value)> options)
+    private void StartUri(PendingDownload download, string uri, Aria2Option[] options)
     {
         if (download.Task.IsCompleted)
             return;
 
-        using var nativeOptions = new NativeOptions(options);
-        var result = NativeMethods.AddUri(_session, out var gid, [uri], 1, nativeOptions.Items, nativeOptions.Items.Length, -1);
+        var result = NativeMethods.AddUri(_session, out var gid, [uri], 1, options, options.Length, -1);
         if (result != 0)
         {
             download.Fail(new InvalidOperationException($"aria2 rejected '{uri}' with code {result}."));
@@ -353,7 +351,7 @@ public sealed unsafe class Aria2Lib : IDisposable
         Track(download, gid);
     }
 
-    private void StartTorrent(PendingDownload download, byte[] torrent, List<(string Key, string Value)> options)
+    private void StartTorrent(PendingDownload download, byte[] torrent, Aria2Option[] options)
     {
         if (download.Task.IsCompleted)
             return;
@@ -364,9 +362,8 @@ public sealed unsafe class Aria2Lib : IDisposable
             torrentFile = Path.GetTempFileName();
             File.WriteAllBytes(torrentFile, torrent);
 
-            using var nativeOptions = new NativeOptions(options);
             var result = NativeMethods.AddTorrent(
-                _session, out var gid, torrentFile, [], 0, nativeOptions.Items, nativeOptions.Items.Length, -1);
+                _session, out var gid, torrentFile, [], 0, options, options.Length, -1);
 
             if (result != 0)
                 download.Fail(new InvalidOperationException($"aria2 rejected the torrent with code {result}."));
@@ -424,8 +421,8 @@ public sealed unsafe class Aria2Lib : IDisposable
 
         if (wanted.Length > 0)
         {
-            using var options = new NativeOptions([("select-file", string.Join(',', wanted.Select(f => f.Index)))]);
-            if (NativeMethods.ChangeOption(_session, download.Gid, options.Items, options.Items.Length) == 0)
+            Aria2Option[] options = [new("select-file", string.Join(',', wanted.Select(f => f.Index)))];
+            if (NativeMethods.ChangeOption(_session, download.Gid, options, options.Length) == 0)
             {
                 _logger?.LogInformation(
                     "Excluded {Count} unwanted files from {Torrent}", info.Files.Count - wanted.Length, download.Torrent.Name);
@@ -722,25 +719,25 @@ public sealed unsafe class Aria2Lib : IDisposable
         download.Complete(status);
     }
 
-    private static IEnumerable<(string Key, string Value)> GetSessionOptions(string dhtStateDirectory, int? listenPort)
+    private static IEnumerable<Aria2Option> GetSessionOptions(string dhtStateDirectory, int? listenPort)
     {
-        yield return ("dht-file-path", Path.Combine(dhtStateDirectory, "dht.dat"));
-        yield return ("dht-file-path6", Path.Combine(dhtStateDirectory, "dht6.dat"));
-        yield return ("enable-dht6", "true");
+        yield return new Aria2Option("dht-file-path", Path.Combine(dhtStateDirectory, "dht.dat"));
+        yield return new Aria2Option("dht-file-path6", Path.Combine(dhtStateDirectory, "dht6.dat"));
+        yield return new Aria2Option("enable-dht6", "true");
         // Multiple nodes are supported by Native/src/DHTSetup.cpp, not aria2 itself.
-        yield return ("dht-entry-point", string.Join('/', DhtBootstrapNodes));
-        yield return ("dht-entry-point6", string.Join('/', DhtBootstrapNodes6));
+        yield return new Aria2Option("dht-entry-point", string.Join('/', DhtBootstrapNodes));
+        yield return new Aria2Option("dht-entry-point6", string.Join('/', DhtBootstrapNodes6));
 
-        yield return ("seed-time", "0");
-        yield return ("bt-max-peers", "200");
+        yield return new Aria2Option("seed-time", "0");
+        yield return new Aria2Option("bt-max-peers", "200");
         // Pieces can span files, so parts of files that were not selected still get written.
-        yield return ("bt-remove-unselected-file", "true");
-        yield return ("log-level", nameof(NativeLogLevel.Debug).ToLowerInvariant());
+        yield return new Aria2Option("bt-remove-unselected-file", "true");
+        yield return new Aria2Option("log-level", nameof(NativeLogLevel.Debug).ToLowerInvariant());
 
         if (listenPort is { } port)
         {
-            yield return ("listen-port", port.ToString());
-            yield return ("dht-listen-port", port.ToString());
+            yield return new Aria2Option("listen-port", port.ToString());
+            yield return new Aria2Option("dht-listen-port", port.ToString());
         }
     }
 

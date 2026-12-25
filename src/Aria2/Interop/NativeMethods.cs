@@ -1,11 +1,12 @@
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.Marshalling;
 
 namespace Aria2.Interop;
 
 /// <summary>
 ///     Source-generated bindings for the C exports in Native/src/aria2.cpp and Logger.cpp.
-///     Strings returned as <see cref="nint" /> are malloc'd by the native side and must be released
-///     with <see cref="FreeString" />; the other Free* functions document what they release.
+///     Returned strings are copied and released by <see cref="NativeStringMarshaller" />. Other allocations are
+///     returned as <see cref="nint" /> and must be released with the matching Free* function.
 /// </summary>
 /// <remarks>
 ///     The native library is built for the host architecture, which is 64-bit, where cdecl is the
@@ -25,7 +26,7 @@ internal static unsafe partial class NativeMethods
 
     [LibraryImport(LibraryName)]
     public static partial nint SessionNew(
-        NativeKeyVal[] options, int optionsCount,
+        Aria2Option[] options, int optionsCount,
         int keepRunning, int useSignalHandler,
         delegate* unmanaged<nint, DownloadEvent, ulong, nint, int> callback, nint userData);
 
@@ -51,7 +52,8 @@ internal static unsafe partial class NativeMethods
     // GIDs
 
     [LibraryImport(LibraryName)]
-    public static partial nint GidToHex(ulong gid);
+    [return: MarshalUsing(typeof(NativeStringMarshaller))]
+    public static partial string? GidToHex(ulong gid);
 
     [LibraryImport(LibraryName, StringMarshalling = StringMarshalling.Utf8)]
     public static partial ulong HexToGid(string hex);
@@ -65,14 +67,14 @@ internal static unsafe partial class NativeMethods
     public static partial int AddUri(
         nint session, out ulong gid,
         string[] uris, int urisCount,
-        NativeKeyVal[] options, int optionsCount,
+        Aria2Option[] options, int optionsCount,
         int position);
 
     [LibraryImport(LibraryName, StringMarshalling = StringMarshalling.Utf8)]
     public static partial int AddMetalink(
         nint session, out nint gids, out int gidsCount,
         string metalinkFile,
-        NativeKeyVal[] options, int optionsCount,
+        Aria2Option[] options, int optionsCount,
         int position);
 
     [LibraryImport(LibraryName, StringMarshalling = StringMarshalling.Utf8)]
@@ -80,7 +82,7 @@ internal static unsafe partial class NativeMethods
         nint session, out ulong gid,
         string torrentFile,
         string[] webSeedUris, int webSeedUrisCount,
-        NativeKeyVal[] options, int optionsCount,
+        Aria2Option[] options, int optionsCount,
         int position);
 
     [LibraryImport(LibraryName)]
@@ -99,18 +101,19 @@ internal static unsafe partial class NativeMethods
     public static partial int ChangePosition(nint session, ulong gid, int pos, OffsetMode how);
 
     [LibraryImport(LibraryName)]
-    public static partial int ChangeOption(nint session, ulong gid, NativeKeyVal[] options, int optionsCount);
+    public static partial int ChangeOption(nint session, ulong gid, Aria2Option[] options, int optionsCount);
 
     // Global options and stats
 
     [LibraryImport(LibraryName, StringMarshalling = StringMarshalling.Utf8)]
-    public static partial nint GetGlobalOption(nint session, string name);
+    [return: MarshalUsing(typeof(NativeStringMarshaller))]
+    public static partial string? GetGlobalOption(nint session, string name);
 
     [LibraryImport(LibraryName)]
     public static partial int GetGlobalOptions(nint session, out nint options);
 
     [LibraryImport(LibraryName)]
-    public static partial int ChangeGlobalOption(nint session, NativeKeyVal[] options, int optionsCount);
+    public static partial int ChangeGlobalOption(nint session, Aria2Option[] options, int optionsCount);
 
     [LibraryImport(LibraryName)]
     public static partial void GetGlobalStat(nint session, out NativeGlobalStat stat);
@@ -141,7 +144,8 @@ internal static unsafe partial class NativeMethods
 
     /// <summary>The piece bitfield, hex-encoded as in aria2's RPC interface.</summary>
     [LibraryImport(LibraryName)]
-    public static partial nint DownloadHandleGetBitfieldHex(nint handle);
+    [return: MarshalUsing(typeof(NativeStringMarshaller))]
+    public static partial string? DownloadHandleGetBitfieldHex(nint handle);
 
     [LibraryImport(LibraryName)]
     public static partial int DownloadHandleGetDownloadSpeed(nint handle);
@@ -151,7 +155,8 @@ internal static unsafe partial class NativeMethods
 
     /// <summary>The BitTorrent info hash, hex-encoded as in aria2's RPC interface.</summary>
     [LibraryImport(LibraryName)]
-    public static partial nint DownloadHandleGetInfoHashHex(nint handle);
+    [return: MarshalUsing(typeof(NativeStringMarshaller))]
+    public static partial string? DownloadHandleGetInfoHashHex(nint handle);
 
     [LibraryImport(LibraryName)]
     public static partial long DownloadHandleGetPieceLength(nint handle);
@@ -175,7 +180,8 @@ internal static unsafe partial class NativeMethods
     public static partial ulong DownloadHandleGetBelongsTo(nint handle);
 
     [LibraryImport(LibraryName)]
-    public static partial nint DownloadHandleGetDir(nint handle);
+    [return: MarshalUsing(typeof(NativeStringMarshaller))]
+    public static partial string? DownloadHandleGetDir(nint handle);
 
     [LibraryImport(LibraryName)]
     public static partial int DownloadHandleGetNumFiles(nint handle);
@@ -191,7 +197,8 @@ internal static unsafe partial class NativeMethods
     public static partial void DownloadHandleGetBtMetaInfo(nint handle, out NativeBtMetaInfoData info);
 
     [LibraryImport(LibraryName, StringMarshalling = StringMarshalling.Utf8)]
-    public static partial nint DownloadHandleGetOption(nint handle, string name);
+    [return: MarshalUsing(typeof(NativeStringMarshaller))]
+    public static partial string? DownloadHandleGetOption(nint handle, string name);
 
     [LibraryImport(LibraryName)]
     public static partial int DownloadHandleGetOptions(nint handle, out nint options);
