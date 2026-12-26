@@ -1,7 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FastEndpoints;
+using FastEndpoints.OpenApi;
 using Microsoft.AspNetCore.Http.Json;
+using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.Extensions.Diagnostics.Metrics;
 using Microsoft.Extensions.Diagnostics.Tracing;
 using OpenTelemetry;
@@ -24,7 +26,31 @@ builder.Services
         o.SerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
     })
     .AddFastEndpoints(DiscoveredTypes.All)
-    .AddJobQueues<JobRecord, JobStorageProvider>();
+    .AddJobQueues<JobRecord, JobStorageProvider>()
+    .OpenApiDocument(o =>
+    {
+        o.DocumentName = "viewarr";
+        o.Title = "Viewarr API";
+        o.Version = "v1";
+        o.ShortSchemaNames = true;
+        o.UseOneOfForPolymorphism = true;
+        o.EnableJWTBearerAuth = false;
+        o.AutoTagPathSegmentIndex = 0; // Endpoints and groups set their own tags.
+        o.ConfigureOpenApi = x =>
+        {
+            // Integration endpoints are for other apps, not for clients generated from this spec.
+            var shouldInclude = x.ShouldInclude;
+            x.ShouldInclude = api => shouldInclude(api)
+                                     && !api.ActionDescriptor.EndpointMetadata.OfType<ITagsMetadata>().Any(t => t.Tags.Contains("Integration"));
+
+            // Leave the server address out, so generated clients call the origin they are served from.
+            x.AddDocumentTransformer((document, _, _) =>
+            {
+                document.Servers?.Clear();
+                return Task.CompletedTask;
+            });
+        };
+    });
 
 builder
     .AddApplication()
@@ -43,8 +69,16 @@ var app = builder.Build();
 app.UseFastEndpoints(o =>
 {
     o.Endpoints.RoutePrefix = "/api";
+    o.Endpoints.ShortNames = true;
     o.Serializer.Options.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
 });
+
+app.UseFrontend();
+
+if (app.Environment.IsDevelopment()) app.MapOpenApi();
+
+// Only does something for `--export-openapi-docs true`, which the build passes to write the spec to a file.
+await app.ExportOpenApiDocsAndExitAsync("viewarr");
 
 app.UseJobQueues(o =>
 {

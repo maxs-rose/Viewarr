@@ -483,3 +483,6 @@ fabric.properties
 zig-out
 .zig-cache
 /Downloads
+### Viewarr ###
+# The built frontend. The container image creates it.
+/src/Viewarr/wwwroot/

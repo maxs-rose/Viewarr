@@ -3,6 +3,7 @@
     <PropertyGroup>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
         <UserSecretsId>2727381f-a4a1-400d-8db7-f2104a99202e</UserSecretsId>
+        <OpenApiExportPath>../Viewarr.Web</OpenApiExportPath>
     </PropertyGroup>
 
     <ItemGroup>
@@ -13,6 +14,7 @@
         <PackageReference Include="Destructurama.Attributed" Version="5.3.0"/>
         <PackageReference Include="FastEndpoints" Version="9.0.0"/>
         <PackageReference Include="FastEndpoints.Generator" Version="9.0.0"/>
+        <PackageReference Include="FastEndpoints.OpenApi" Version="9.0.0"/>
         <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0"/>
         <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0"/>
         <PackageReference Include="Serilog.AspNetCore" Version="11.0.1"/>
@@ -25,5 +27,20 @@
             <Link>.dockerignore</Link>
         </Content>
     </ItemGroup>
+
+    <!-- Writes the OpenAPI spec for the frontend's API client. Skipped if the API hasn't been recompiled since. -->
+    <Target Name="GenerateOpenApiSpec"
+            AfterTargets="Build"
+            Condition="'$(Configuration)' == 'Debug' AND Exists('$(OpenApiExportPath)')"
+            Inputs="@(IntermediateAssembly)"
+            Outputs="$(OpenApiExportPath)/viewarr.json">
+        <Message Text="Generating the OpenAPI spec" Importance="high"/>
+        <!-- Port 0 picks a free port, so this can't clash with anything that is running. -->
+        <Exec WorkingDirectory="$(RunWorkingDirectory)"
+              Command="$(RunCommand) --export-openapi-docs true"
+              EnvironmentVariables="ASPNETCORE_URLS=http://127.0.0.1:0"
+              StandardOutputImportance="low"
+              ContinueOnError="true"/>
+    </Target>
 
 </Project>

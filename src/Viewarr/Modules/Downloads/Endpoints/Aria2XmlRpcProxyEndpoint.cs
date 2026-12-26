@@ -36,7 +36,11 @@ public sealed class Aria2XmlRpcProxyEndpoint(DownloadManager manager, IOptions<D
     {
         Post("rpc");
         Group<DownloadGroup>();
-        Description(o => o.Accepts<Aria2XmlRpcRequest>("text/xml", "application/xml"));
+        Description(o =>
+        {
+            o.Accepts<Aria2XmlRpcRequest>("text/xml", "application/xml");
+            o.WithTags("Integration");
+        });
         RequestBinder(new Binder());
     }
 

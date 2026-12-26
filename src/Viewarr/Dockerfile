@@ -58,9 +58,24 @@ RUN --mount=type=cache,target=/root/.cache/zig \
     && ! grep -E "undefined symbol|not found" /tmp/ldd.txt
 COPY ["src/Viewarr/Viewarr.csproj", "src/Viewarr/"]
 RUN dotnet restore "src/Viewarr/Viewarr.csproj"
-COPY . .
+# Only what the API needs, so that frontend changes don't rebuild it.
+COPY ["src/Aria2/", "src/Aria2/"]
+COPY ["src/Viewarr/", "src/Viewarr/"]
 WORKDIR "/repo/src/Viewarr"
 RUN dotnet build "./Viewarr.csproj" -c $BUILD_CONFIGURATION -o /app/build
+# The frontend generates its API client from this spec. OpenApiExportPath in Viewarr.csproj decides where it goes.
+RUN mkdir -p ../Viewarr.Web \
+    && dotnet /app/build/Viewarr.dll --export-openapi-docs true \
+    && test -s ../Viewarr.Web/viewarr.json
+
+FROM node:24-slim AS frontend
+RUN npm install -g pnpm@11.9.0
+WORKDIR /web
+COPY ["src/Viewarr.Web/package.json", "src/Viewarr.Web/pnpm-lock.yaml", "src/Viewarr.Web/pnpm-workspace.yaml", "./"]
+RUN pnpm install --frozen-lockfile
+COPY ["src/Viewarr.Web/", "./"]
+COPY --from=build /repo/src/Viewarr.Web/viewarr.json ./
+RUN pnpm build
 
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
@@ -69,4 +84,5 @@ RUN dotnet publish "./Viewarr.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+COPY --from=frontend /web/dist ./wwwroot
 ENTRYPOINT ["dotnet", "Viewarr.dll"]

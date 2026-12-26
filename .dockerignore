@@ -4,6 +4,11 @@
 **/.zig-cache
 **/zig-out
 **/zig-pkg
+**/node_modules
+**/dist
+/src/Viewarr/wwwroot
+/src/Viewarr.Web/viewarr.json
+/src/Viewarr.Web/src/lib/clients
 **/TestResults
 
 # Runtime data. Only the root directory: src/Viewarr/Modules/Downloads is source code.
