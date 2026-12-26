@@ -2,14 +2,14 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using FastEndpoints;
 using Microsoft.AspNetCore.Http.Json;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Trace;
+using Microsoft.Extensions.Diagnostics.Metrics;
+using Microsoft.Extensions.Diagnostics.Tracing;
+using OpenTelemetry;
 using Serilog;
 using Viewarr;
 using Viewarr.Extensions;
 using Viewarr.Jobs;
 using Viewarr.Modules.Downloads;
-using Viewarr.Telemetry;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,14 +30,13 @@ builder
     .AddApplication()
     .AddModules();
 
+builder.Services.AddTracing(x => x.AddConfiguration(builder.Configuration.GetSection("Tracing")));
+builder.Services.AddMetrics(x => x.AddConfiguration(builder.Configuration.GetSection("Metrics")));
+
 builder.Services.AddOpenTelemetry()
-    .WithMetrics(m => m
-        .AddAspNetCoreInstrumentation())
-    .WithTracing(t => t
-        .AddSource(builder.Environment.ApplicationName)
-        .AddSource(Otel.ActivitySourceName)
-        .AddSource(Otel.JobSourceName)
-        .AddAspNetCoreInstrumentation());
+    .WithMetrics()
+    .WithTracing()
+    .UseOtlpExporter();
 
 var app = builder.Build();
 
