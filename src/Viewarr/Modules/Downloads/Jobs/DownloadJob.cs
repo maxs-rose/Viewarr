@@ -33,6 +33,7 @@ public sealed record DownloadResult : IJobResult
     public long CompletedLength { get; set; }
     public long DownloadSpeed { get; set; }
     public List<string> Files { get; set; } = [];
+    public int Connections { get; set; }
     public string Dir { get; set; } = string.Empty;
 
     public bool IsComplete => Status is DownloadJobStatus.Failed or DownloadJobStatus.Finished or DownloadJobStatus.Cancelled;
@@ -127,6 +128,7 @@ public sealed class DownloadJob(
         result.CompletedLength = status.CompletedLength;
         result.TotalLength = status.TotalLength;
         result.DownloadSpeed = status.DownloadSpeed;
+        result.Connections = status.Connections;
 
         if (result.TotalLength <= 0)
         {

@@ -19,5 +19,5 @@ const theme = useThemeStore()
       <RouterView />
     </div>
   </sp-theme>
-  <VueQueryDevtools :theme="theme.color" />
+  <VueQueryDevtools :theme="theme.color" buttonPosition="top-left" />
 </template>

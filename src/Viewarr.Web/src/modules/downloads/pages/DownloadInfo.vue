@@ -1,35 +1,60 @@
 <script setup lang="ts">
 import FileTree, { buildFileTree } from '@/components/FileTree.vue'
 import ProgressBar from '@/components/ProgressBar.vue'
+import { DownloadJobStatus } from '@/lib/clients/Api'
 import DownloadStatusTag from '@/modules/downloads/components/DownloadStatusTag.vue'
-import { downloads, formatBytes, isStopped, progressOf } from '@/modules/downloads/downloads'
+import {
+  formatByteRate,
+  formatBytes,
+  isStopped,
+  progressOf,
+  useDownload,
+} from '@/modules/downloads/downloads'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
 const router = useRouter()
 
-const tab = ref('general')
+const id = computed(() => route.params.id as string)
+const { data: download } = useDownload(id)
 
-const download = computed(() => downloads.find(({ id }) => id === route.params.id))
+const tab = ref('general')
 
 const details = computed(() => {
   if (!download.value) return []
 
-  const { completedLength, totalLength, downloadSpeed, dir, infoHash } = download.value
+  const {
+    status,
+    isMetadataDownload,
+    completedLength,
+    totalLength,
+    downloadSpeed,
+    connections,
+    dir,
+  } = download.value
   return [
     {
       label: 'Downloaded',
-      value: `${formatBytes(completedLength)} of ${formatBytes(totalLength)}`,
+      value: `${formatBytes(completedLength ?? 0)} of ${formatBytes(totalLength ?? 0)}`,
     },
-    { label: 'Down speed', value: `${formatBytes(downloadSpeed)}/s` },
+    {
+      label: 'Peers',
+      value: isMetadataDownload || status === DownloadJobStatus.Downloading ? connections : 0,
+    },
+    {
+      label: 'Down speed',
+      value:
+        isMetadataDownload || status === DownloadJobStatus.Downloading
+          ? formatByteRate(downloadSpeed)
+          : formatByteRate(),
+    },
     { label: 'Save path', value: dir },
-    { label: 'Info hash', value: infoHash },
   ]
 })
 
 const files = computed(() =>
-  download.value ? buildFileTree(download.value.files, download.value.dir) : [],
+  download.value ? buildFileTree(download.value.files ?? [], download.value.dir) : [],
 )
 
 const tabSelected = (event: Event) => {
@@ -44,7 +69,7 @@ const close = () => router.push({ name: 'downloads' })
     <sp-tabs
       v-if="download"
       class="flex h-full flex-col"
-      :label="`Details for ${download.name}`"
+      :label="`Details for ${download.name ?? '[Pending]'}`"
       :selected="tab"
       @change="tabSelected"
     >
@@ -53,7 +78,9 @@ const close = () => router.push({ name: 'downloads' })
 
       <sp-tab-panel value="general" class="min-h-0 flex-1 flex-col gap-4 overflow-y-auto py-4">
         <ProgressBar
-          :indeterminate="download.status === 'pending'"
+          :indeterminate="
+            download.status === DownloadJobStatus.Pending || download.isMetadataDownload
+          "
           :progress="progressOf(download)"
           :disabled="isStopped(download)"
           :percentage="false"
@@ -69,7 +96,7 @@ const close = () => router.push({ name: 'downloads' })
       </sp-tab-panel>
 
       <sp-tab-panel value="content" class="min-h-0 flex-1 flex-col overflow-y-auto py-4">
-        <FileTree :key="download.id" :nodes="files" />
+        <FileTree :key="id" :nodes="files" />
       </sp-tab-panel>
     </sp-tabs>
     <p v-else class="py-4 text-(--spectrum-gray-600)">Download not found.</p>

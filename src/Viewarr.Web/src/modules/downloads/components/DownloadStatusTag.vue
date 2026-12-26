@@ -1,45 +1,44 @@
 <script lang="ts">
 export const downloadStatuses = [
   {
-    value: 'pending',
+    value: DownloadJobStatus.Pending,
     label: 'Pending',
     icon: 'sp-icon-clock',
     color: 'text-(--spectrum-notice-visual-color)',
   },
   {
-    value: 'downloading',
+    value: DownloadJobStatus.Downloading,
     label: 'Downloading',
     icon: 'sp-icon-download',
     color: 'text-(--spectrum-informative-visual-color)',
   },
   {
-    value: 'finished',
+    value: DownloadJobStatus.Finished,
     label: 'Finished',
     icon: 'sp-icon-checkmark-circle',
     color: 'text-(--spectrum-positive-visual-color)',
   },
   {
-    value: 'failed',
+    value: DownloadJobStatus.Failed,
     label: 'Failed',
     icon: 'sp-icon-alert',
     color: 'text-(--spectrum-negative-visual-color)',
   },
   {
-    value: 'cancelled',
+    value: DownloadJobStatus.Cancelled,
     label: 'Cancelled',
     icon: 'sp-icon-cancel',
     color: 'text-(--spectrum-neutral-visual-color)',
   },
 ] as const
-
-export type DownloadStatus = (typeof downloadStatuses)[number]['value']
 </script>
 
 <script setup lang="ts">
+import { DownloadJobStatus } from '@/lib/clients/Api'
 import { computed } from 'vue'
 
 type Props = {
-  status: DownloadStatus
+  status: DownloadJobStatus
 }
 
 const { status } = defineProps<Props>()
