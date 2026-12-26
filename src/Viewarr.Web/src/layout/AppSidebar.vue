@@ -1,41 +1,71 @@
 <script setup lang="ts">
 import ThemeSwitcher from '@/layout/ThemeSwitcher.vue'
-import { modules } from '@/modules'
+import { modules, type AppModule } from '@/modules'
+import { useRoute, useRouter } from 'vue-router'
+
+const route = useRoute()
+const router = useRouter()
+
+const nav = async (path: string) => {
+  await router.push(path)
+}
+
+// Subroutes count too: `matched` holds the current route and all of its parents.
+const isActive = (name: string) => route.matched.some((record) => record.name === name)
+
+// The current module gets a solid button in its colour, the others a coloured icon.
+const buttonColors = ({ name, color }: AppModule) => {
+  if (!isActive(name)) {
+    const icon = `var(--spectrum-${color}-visual-color)`
+    return {
+      '--mod-button-content-color-default': icon,
+      '--mod-button-content-color-hover': icon,
+      '--mod-button-content-color-down': icon,
+      '--mod-button-content-color-focus': icon,
+    }
+  }
+
+  const background = `var(--spectrum-${color}-background-color-default)`
+  const pressed = `color-mix(in srgb, ${background}, black 15%)`
+  return {
+    '--mod-button-background-color-default': background,
+    '--mod-button-background-color-hover': pressed,
+    '--mod-button-background-color-down': pressed,
+    '--mod-button-background-color-focus': pressed,
+  }
+}
 </script>
 
 <template>
   <aside
-    class="flex w-16 shrink-0 flex-col items-center gap-2 border-r border-(--spectrum-gray-300) bg-(--spectrum-gray-100) py-3"
+    class="flex w-16 shrink-0 flex-col items-center gap-2 border-r border-(--spectrum-gray-300) bg-(--spectrum-gray-50) py-3"
   >
-    <img src="/icon-192.png" alt="Viewarr" class="mb-2 size-11 shrink-0" />
+    <img src="/icon-192.png" alt="Viewarr" class="mb-2 size-11 shrink-0 select-none" />
     <nav
       aria-label="Modules"
       class="flex min-h-0 w-full flex-1 flex-col items-center gap-2 overflow-y-auto"
     >
-      <RouterLink
-        v-for="module in modules"
-        :key="module.name"
-        v-slot="{ href, navigate, isActive }"
-        :to="{ name: module.name }"
-        custom
-      >
-        <a
-          :href="href"
-          :title="module.title"
-          :aria-label="module.title"
-          :aria-current="isActive ? 'page' : undefined"
-          :style="{ '--module-color': module.color }"
-          class="flex size-11 shrink-0 items-center justify-center rounded-xl outline-offset-2 outline-(--module-color) transition-colors focus-visible:outline-2"
-          :class="
-            isActive
-              ? 'bg-(--module-color) text-white'
-              : 'text-(--module-color) hover:bg-(--module-color)/15'
-          "
-          @click="navigate"
+      <overlay-trigger v-for="module in modules" :key="module.name" triggered-by="hover">
+        <sp-button
+          slot="trigger"
+          icon-only
+          size="l"
+          :label="module.title"
+          :variant="isActive(module.name) ? 'accent' : 'secondary'"
+          :style="buttonColors(module)"
+          @click="() => nav(module.path)"
         >
-          <component :is="module.icon" size="l" aria-hidden="true" />
-        </a>
-      </RouterLink>
+          <span
+            v-if="module.icon.startsWith('/')"
+            slot="icon"
+            aria-hidden="true"
+            class="size-5.5 bg-current mask-contain mask-center mask-no-repeat"
+            :style="{ maskImage: `url(${module.icon})` }"
+          />
+          <component v-else slot="icon" :is="module.icon" size="l" aria-hidden="true" />
+        </sp-button>
+        <sp-tooltip slot="hover-content" placeholder="right"> {{ module.title }} </sp-tooltip>
+      </overlay-trigger>
     </nav>
     <ThemeSwitcher />
   </aside>

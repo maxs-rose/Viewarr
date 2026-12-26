@@ -4,7 +4,7 @@
 // props are derived from Adobe's own typings and nothing here needs updating per component.
 import type { HTMLAttributes } from 'vue'
 
-type SpectrumTag = Extract<keyof HTMLElementTagNameMap, `sp-${string}`>
+type SpectrumTag = Extract<keyof HTMLElementTagNameMap, `sp-${string}` | 'overlay-trigger'>
 
 // Internal members of the element classes, which are not component props.
 type InternalMember =

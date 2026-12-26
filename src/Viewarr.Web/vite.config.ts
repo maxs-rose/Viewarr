@@ -12,7 +12,8 @@ export default defineConfig({
       template: {
         compilerOptions: {
           // Spectrum Web Components are custom elements, not Vue components.
-          isCustomElement: (tag) => tag.startsWith('sp-'),
+          // `overlay-trigger` is the only one without the `sp-` prefix.
+          isCustomElement: (tag) => tag.startsWith('sp-') || tag === 'overlay-trigger',
         },
       },
     }),

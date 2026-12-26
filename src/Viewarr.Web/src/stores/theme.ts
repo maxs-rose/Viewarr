@@ -6,7 +6,7 @@ export type ThemePreference = (typeof preferences)[number]
 
 const storageKey = 'viewarr-theme'
 
-function loadPreference(): ThemePreference {
+const loadPreference = (): ThemePreference => {
   const saved = localStorage.getItem(storageKey)
   return preferences.find((preference) => preference === saved) ?? 'system'
 }
@@ -16,10 +16,8 @@ export const useThemeStore = defineStore('theme', () => {
   const systemIsDark = ref(systemDark.matches)
   systemDark.addEventListener('change', (event) => (systemIsDark.value = event.matches))
 
-  /** What the user picked. Follows the operating system until they choose otherwise. */
   const preference = ref(loadPreference())
 
-  /** The theme actually shown. */
   const color = computed(() => {
     if (preference.value !== 'system') return preference.value
     return systemIsDark.value ? 'dark' : 'light'
@@ -34,7 +32,7 @@ export const useThemeStore = defineStore('theme', () => {
   })
 
   /** Switches to the next preference: system, light, dark. */
-  function cycle() {
+  const cycle = () => {
     const next = (preferences.indexOf(preference.value) + 1) % preferences.length
     preference.value = preferences[next] ?? 'system'
   }

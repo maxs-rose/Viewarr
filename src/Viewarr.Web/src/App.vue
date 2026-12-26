@@ -9,16 +9,15 @@ const theme = useThemeStore()
 
 <template>
   <sp-theme
-    system="spectrum"
+    system="spectrum-two"
     :color="theme.color"
     scale="medium"
-    class="flex h-dvh bg-(--spectrum-gray-50) text-(--spectrum-gray-800)"
+    class="flex h-dvh bg-(--spectrum-gray-25) text-(--spectrum-gray-800)"
   >
     <AppSidebar />
-    <main class="min-w-0 flex-1 overflow-y-auto p-6">
+    <div class="flex min-w-0 flex-1 flex-col">
       <RouterView />
-    </main>
+    </div>
   </sp-theme>
-  <!-- Only included in development builds. -->
   <VueQueryDevtools :theme="theme.color" />
 </template>

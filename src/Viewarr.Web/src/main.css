@@ -9,9 +9,11 @@
  * components. Undo it for them. Utilities such as `mt-4` still apply.
  *
  * CSS can't match tags by prefix, so this lists every Spectrum element, used or not.
+ * `[slot='icon']` keeps the spacing that components give to the icons placed in them.
  */
 @layer base {
   :is(
+    overlay-trigger,
     sp-accordion,
     sp-accordion-item,
     sp-action-bar,
@@ -103,7 +105,8 @@
     sp-top-nav-item,
     sp-tray,
     sp-truncated,
-    sp-underlay
+    sp-underlay,
+    [slot='icon']
   ) {
     box-sizing: revert-layer;
     margin: revert-layer;

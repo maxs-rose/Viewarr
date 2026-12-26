@@ -5,8 +5,13 @@ import { modules } from '@/modules'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', redirect: { name: modules[0].name } },
-    ...modules.map(({ name, path, view }) => ({ name, path, component: view })),
+    { path: '/', redirect: modules[0].path },
+    ...modules.map(({ name, path, view, children = [] }) => ({
+      name,
+      path,
+      component: view,
+      children,
+    })),
   ],
 })
 

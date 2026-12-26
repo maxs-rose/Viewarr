@@ -1,0 +1,76 @@
+<script lang="ts">
+export type FileNode = {
+  name: string
+  /** Set for folders only. */
+  children?: FileNode[]
+}
+
+const collator = new Intl.Collator(undefined, { numeric: true })
+
+const sortNodes = (nodes: FileNode[]) => {
+  nodes.sort(
+    (a, b) => Number(!!b.children) - Number(!!a.children) || collator.compare(a.name, b.name),
+  )
+  for (const { children } of nodes) if (children) sortNodes(children)
+  return nodes
+}
+
+/** Turns file paths into a tree, folders first. Paths inside `root` are shown relative to it. */
+export const buildFileTree = (paths: string[], root = '') => {
+  const normalize = (path: string) => path.replaceAll('\\', '/')
+  const prefix = `${normalize(root).replace(/\/+$/, '')}/`
+  const tree: FileNode[] = []
+
+  for (const path of paths.map(normalize)) {
+    const relative = path.startsWith(prefix) ? path.slice(prefix.length) : path
+    const folders = relative.split('/').filter(Boolean)
+    const file = folders.pop()
+    if (!file) continue
+
+    let level = tree
+    for (const name of folders) {
+      let folder = level.find((node) => node.children && node.name === name)
+      if (!folder) level.push((folder = { name, children: [] }))
+      level = folder.children!
+    }
+    level.push({ name: file })
+  }
+
+  return sortNodes(tree)
+}
+</script>
+
+<script setup lang="ts">
+type Props = {
+  nodes: FileNode[]
+}
+
+const { nodes } = defineProps<Props>()
+</script>
+
+<template>
+  <ul>
+    <li v-for="node in nodes" :key="`${!!node.children}/${node.name}`">
+      <details v-if="node.children" open>
+        <summary
+          class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 select-none hover:bg-(--spectrum-gray-100)"
+        >
+          <sp-icon-chevron-right
+            size="xs"
+            class="shrink-0 transition-transform [[open]>summary>&]:rotate-90"
+          />
+          <sp-icon-folder size="s" class="shrink-0" />
+          <span class="min-w-0 break-all">{{ node.name }}</span>
+        </summary>
+        <FileTree
+          :nodes="node.children"
+          class="ml-3.5 border-l border-(--spectrum-gray-300) pl-2"
+        />
+      </details>
+      <div v-else class="flex items-center gap-2 rounded-md px-2 py-1">
+        <sp-icon-file size="s" class="ml-5.5 shrink-0 text-(--spectrum-gray-600)" />
+        <span class="min-w-0 break-all">{{ node.name }}</span>
+      </div>
+    </li>
+  </ul>
+</template>
