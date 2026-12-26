@@ -1,0 +1,3 @@
+# vue-demi's install script only switches it to Vue 2; its default is already Vue 3.
+allowBuilds:
+  vue-demi: false

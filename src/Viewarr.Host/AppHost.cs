@@ -1,5 +1,10 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-builder.AddDotnetProject("ViewarrApi", "../Viewarr");
+var api = builder.AddDotnetProject("ViewarrApi", "../Viewarr");
+
+builder.AddViteApp("ViewarrWeb", "../Viewarr.Web")
+    .WithPnpm()
+    .WithReference(api)
+    .WaitFor(api);
 
 builder.Build().Run();

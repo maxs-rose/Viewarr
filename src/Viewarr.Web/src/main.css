@@ -1,0 +1,113 @@
+@import 'tailwindcss';
+
+/* Make `dark:` follow the app's theme (stores/theme.ts) instead of the operating system. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Tailwind's reset sets margin, padding and border on every element, and page styles beat a
+ * web component's own `:host` styles, so it would strip the spacing and borders from Spectrum
+ * components. Undo it for them. Utilities such as `mt-4` still apply.
+ *
+ * CSS can't match tags by prefix, so this lists every Spectrum element, used or not.
+ */
+@layer base {
+  :is(
+    sp-accordion,
+    sp-accordion-item,
+    sp-action-bar,
+    sp-action-button,
+    sp-action-group,
+    sp-action-menu,
+    sp-alert-banner,
+    sp-alert-dialog,
+    sp-asset,
+    sp-avatar,
+    sp-badge,
+    sp-breadcrumb-item,
+    sp-breadcrumbs,
+    sp-button,
+    sp-button-group,
+    sp-card,
+    sp-checkbox,
+    sp-clear-button,
+    sp-close-button,
+    sp-coach-indicator,
+    sp-coachmark,
+    sp-color-area,
+    sp-color-field,
+    sp-color-handle,
+    sp-color-loupe,
+    sp-color-slider,
+    sp-color-wheel,
+    sp-combobox,
+    sp-contextual-help,
+    sp-dialog,
+    sp-dialog-base,
+    sp-dialog-wrapper,
+    sp-divider,
+    sp-dropzone,
+    sp-field-group,
+    sp-field-label,
+    sp-grid,
+    sp-help-text,
+    sp-icon,
+    sp-icons-large,
+    sp-icons-medium,
+    sp-illustrated-message,
+    sp-infield-button,
+    sp-link,
+    sp-menu,
+    sp-menu-divider,
+    sp-menu-group,
+    sp-menu-item,
+    sp-meter,
+    sp-number-field,
+    sp-overlay,
+    sp-picker,
+    sp-picker-button,
+    sp-popover,
+    sp-progress-bar,
+    sp-progress-circle,
+    sp-radio,
+    sp-radio-group,
+    sp-search,
+    sp-sidenav,
+    sp-sidenav-heading,
+    sp-sidenav-item,
+    sp-slider,
+    sp-slider-handle,
+    sp-split-view,
+    sp-status-light,
+    sp-swatch,
+    sp-swatch-group,
+    sp-switch,
+    sp-tab,
+    sp-tab-panel,
+    sp-table,
+    sp-table-body,
+    sp-table-cell,
+    sp-table-checkbox-cell,
+    sp-table-head,
+    sp-table-head-cell,
+    sp-table-row,
+    sp-tabs,
+    sp-tabs-overflow,
+    sp-tag,
+    sp-tags,
+    sp-textfield,
+    sp-theme,
+    sp-thumbnail,
+    sp-toast,
+    sp-tooltip,
+    sp-top-nav,
+    sp-top-nav-item,
+    sp-tray,
+    sp-truncated,
+    sp-underlay
+  ) {
+    box-sizing: revert-layer;
+    margin: revert-layer;
+    padding: revert-layer;
+    border: revert-layer;
+  }
+}
