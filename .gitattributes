@@ -1,0 +1,2 @@
+# Shell scripts run inside the Linux image, where CRLF breaks them.
+*.sh text eol=lf

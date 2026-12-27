@@ -1,7 +1,9 @@
 # Build from the repository root: docker build -f src/Viewarr/Dockerfile -t viewarr .
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
-USER $APP_UID
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gosu \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
@@ -85,4 +87,7 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 COPY --from=frontend /web/dist ./wwwroot
-ENTRYPOINT ["dotnet", "Viewarr.dll"]
+# Starts as root, and switches to PUID and PGID before running the app.
+COPY --chmod=755 ["src/Viewarr/entrypoint.sh", "/entrypoint.sh"]
+ENV PUID=1000 PGID=1000
+ENTRYPOINT ["/entrypoint.sh"]
