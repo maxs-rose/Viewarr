@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import ProgressBar from '@/components/ProgressBar.vue'
 import { DownloadJobStatus, type DownloadResponse } from '@/lib/clients/Api'
-import { formatByteRate, formatBytes, isStopped, progressOf } from '@/modules/downloads/downloads'
+import {
+  formatByteRate,
+  formatBytes,
+  formatTimeRemaining,
+  isStopped,
+  progressOf,
+  timeRemainingOf,
+} from '@/modules/downloads/downloads'
 import DownloadStatusTag from './DownloadStatusTag.vue'
 
 type Props = {
@@ -29,6 +36,7 @@ const emit = defineEmits<Emits>()
       <sp-table-head-cell>Seeders</sp-table-head-cell>
       <sp-table-head-cell>Peers</sp-table-head-cell>
       <sp-table-head-cell>Down</sp-table-head-cell>
+      <sp-table-head-cell>Time left</sp-table-head-cell>
       <sp-table-head-cell class="w-24 flex-none justify-center text-center">
         Actions
       </sp-table-head-cell>
@@ -76,6 +84,7 @@ const emit = defineEmits<Emits>()
               : formatByteRate()
           }}
         </sp-table-cell>
+        <sp-table-cell>{{ formatTimeRemaining(timeRemainingOf(download)) }}</sp-table-cell>
         <sp-table-cell class="w-24 flex-none justify-center text-center">
           <overlay-trigger triggered-by="hover" placement="left">
             <sp-button

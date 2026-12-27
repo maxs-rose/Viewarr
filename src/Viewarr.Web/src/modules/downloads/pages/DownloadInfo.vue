@@ -7,8 +7,10 @@ import {
   fileProgressOf,
   formatByteRate,
   formatBytes,
+  formatTimeRemaining,
   isStopped,
   progressOf,
+  timeRemainingOf,
   useDownload,
 } from '@/modules/downloads/downloads'
 import { computed, ref } from 'vue'
@@ -55,6 +57,7 @@ const details = computed(() => {
           ? formatByteRate(downloadSpeed)
           : formatByteRate(),
     },
+    { label: 'Time left', value: formatTimeRemaining(timeRemainingOf(download.value)) },
     { label: 'Save path', value: dir },
   ]
 })

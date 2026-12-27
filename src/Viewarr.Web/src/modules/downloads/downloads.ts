@@ -35,6 +35,33 @@ export const formatBytes = (bytes: number) => {
   return `${bytes.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${units[unit]}`
 }
 
+export const timeRemainingOf = ({
+  status,
+  isMetadataDownload,
+  completedLength,
+  totalLength,
+  downloadSpeed,
+}: DownloadResponse) => {
+  if (status !== DownloadJobStatus.Downloading || isMetadataDownload) return undefined
+  if (totalLength <= 0 || downloadSpeed <= 0) return undefined
+
+  return Math.max(0, totalLength - completedLength) / downloadSpeed
+}
+
+export const formatTimeRemaining = (seconds?: number) => {
+  if (seconds === undefined) return '—'
+
+  const total = Math.ceil(seconds)
+  const days = Math.floor(total / 86_400)
+  const hours = Math.floor((total % 86_400) / 3_600)
+  const minutes = Math.floor((total % 3_600) / 60)
+
+  if (days > 0) return `${days}d ${hours}h`
+  if (hours > 0) return `${hours}h ${minutes}m`
+  if (minutes > 0) return `${minutes}m ${total % 60}s`
+  return `${total}s`
+}
+
 export const useDownloads = () => {
   const query = useQuery({
     queryKey: ['downloads'],
