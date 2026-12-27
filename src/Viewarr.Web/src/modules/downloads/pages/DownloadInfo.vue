@@ -4,6 +4,7 @@ import ProgressBar from '@/components/ProgressBar.vue'
 import { DownloadJobStatus } from '@/lib/clients/Api'
 import DownloadStatusTag from '@/modules/downloads/components/DownloadStatusTag.vue'
 import {
+  fileProgressOf,
   formatByteRate,
   formatBytes,
   isStopped,
@@ -58,9 +59,15 @@ const details = computed(() => {
   ]
 })
 
-const files = computed(() =>
-  download.value ? buildFileTree(download.value.files ?? [], download.value.dir) : [],
-)
+const files = computed(() => {
+  const current = download.value
+  if (!current) return []
+
+  return buildFileTree(
+    current.files.map((file) => ({ path: file.path, progress: fileProgressOf(file, current) })),
+    current.dir,
+  )
+})
 
 const tabSelected = (event: Event) => {
   tab.value = (event.target as HTMLElementTagNameMap['sp-tabs']).selected
@@ -101,7 +108,7 @@ const close = () => router.push({ name: 'downloads' })
       </sp-tab-panel>
 
       <sp-tab-panel value="content" class="min-h-0 flex-1 flex-col overflow-y-auto py-4">
-        <FileTree :key="id" :nodes="files" />
+        <FileTree :key="id" :nodes="files" :disabled="isStopped(download)" />
       </sp-tab-panel>
     </sp-tabs>
     <p v-else class="py-4 text-(--spectrum-gray-600)">Download not found.</p>

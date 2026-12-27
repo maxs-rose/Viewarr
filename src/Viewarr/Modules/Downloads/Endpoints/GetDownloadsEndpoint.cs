@@ -26,7 +26,7 @@ public sealed class GetDownloadsEndpoint(IDownloadManager manager) : EndpointWit
                 Seeders = x.Value.Seeders,
                 Files = x.Value.Files,
                 Dir = x.Value.Dir,
-                IsMetadataDownload = x.Value.Files.Count == 0 || x.Value.Files.Any(f => f.StartsWith("[METADATA]"))
+                IsMetadataDownload = x.Value.Files.Count == 0 || x.Value.Files.Any(f => f.Path.StartsWith("[METADATA]"))
             });
     }
 }

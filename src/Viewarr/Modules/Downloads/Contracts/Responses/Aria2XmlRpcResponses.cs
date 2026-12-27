@@ -78,7 +78,7 @@ public sealed record Aria2StatusResponse(Guid Id, DownloadResult Status) : IXmlR
             ("uploadLength", $"{Status.CompletedLength}"),
             ("downloadSpeed", $"{Status.DownloadSpeed}"),
             ("infoHash", Status.InfoHash ?? string.Empty),
-            ("files", XmlRpcValue.Array(Status.Files.Count > 0 ? Status.Files.Select(x => (XmlRpcValue)XmlRpcStruct.Of(("path", x))) : [XmlRpcStruct.Of(("path", "[METADATA]"))])),
+            ("files", XmlRpcValue.Array(Status.Files.Count > 0 ? Status.Files.Select(x => (XmlRpcValue)XmlRpcStruct.Of(("path", x.Path))) : [XmlRpcStruct.Of(("path", "[METADATA]"))])),
             ("bittorrent", XmlRpcStruct.Of(("info", XmlRpcStruct.Of(("name", Status.TorrentName ?? string.Empty)))))
         );
     }

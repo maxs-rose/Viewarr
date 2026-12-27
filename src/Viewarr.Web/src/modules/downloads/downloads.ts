@@ -1,12 +1,22 @@
-import { DownloadJobStatus, type DownloadResponse } from '@/lib/clients/Api'
+import {
+  DownloadJobStatus,
+  type DownloadFileProgress,
+  type DownloadResponse,
+} from '@/lib/clients/Api'
 import { useApi } from '@/lib/useApi'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { computed, type MaybeRef } from 'vue'
 
-export const removeDownload = (id: string) => {}
-
 export const progressOf = ({ completedLength, totalLength }: DownloadResponse) =>
   totalLength > 0 ? (completedLength / totalLength) * 100 : 0
+
+export const fileProgressOf = (
+  { completedLength, length }: DownloadFileProgress,
+  { status }: DownloadResponse,
+) => {
+  if (length > 0) return Math.floor((completedLength / length) * 100)
+  return status === DownloadJobStatus.Finished ? 100 : 0
+}
 
 export const isStopped = ({ status }: DownloadResponse) =>
   status === DownloadJobStatus.Failed || status === DownloadJobStatus.Cancelled

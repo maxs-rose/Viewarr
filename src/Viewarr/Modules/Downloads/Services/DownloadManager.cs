@@ -47,7 +47,7 @@ public sealed class DownloadManager(
             if (!removeFiles)
                 aria2.RemoveDownloadResult(downloadId);
             else if (!await aria2.DeleteDownloadAsync(downloadId) && download is not null)
-                DownloadFiles.Delete(download.Dir, download.Files);
+                DownloadFiles.Delete(download.Dir, [..download.Files.Select(f => f.Path)]);
 
             return true;
         }

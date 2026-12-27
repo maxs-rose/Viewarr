@@ -23,6 +23,8 @@ public enum DownloadJobStatus
     Cancelled
 }
 
+public sealed record DownloadFileProgress(string Path, long Length, long CompletedLength);
+
 public sealed record DownloadResult : IJobResult
 {
     public DownloadJobStatus Status { get; set; }
@@ -32,7 +34,7 @@ public sealed record DownloadResult : IJobResult
     public long TotalLength { get; set; } = 1;
     public long CompletedLength { get; set; }
     public long DownloadSpeed { get; set; }
-    public List<string> Files { get; set; } = [];
+    public List<DownloadFileProgress> Files { get; set; } = [];
     public int Connections { get; set; }
     public int Seeders { get; set; }
     public string Dir { get; set; } = string.Empty;
@@ -140,7 +142,7 @@ public sealed class DownloadJob(
 
         result.Files = status.Files
             .Where(x => x.Selected)
-            .Select(x => x.Path)
+            .Select(x => new DownloadFileProgress(x.Path, x.Length, x.CompletedLength))
             .ToList();
 
         logger.LogTrace("Download: {@Status}", result);
