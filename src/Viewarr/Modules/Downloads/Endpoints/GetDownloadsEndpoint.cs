@@ -23,6 +23,7 @@ public sealed class GetDownloadsEndpoint(IDownloadManager manager) : EndpointWit
                 CompletedLength = x.Value.CompletedLength,
                 DownloadSpeed = x.Value.DownloadSpeed,
                 Connections = x.Value.Connections,
+                Seeders = x.Value.Seeders,
                 Files = x.Value.Files,
                 Dir = x.Value.Dir,
                 IsMetadataDownload = x.Value.Files.Count == 0 || x.Value.Files.Any(f => f.StartsWith("[METADATA]"))

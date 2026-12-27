@@ -37,6 +37,7 @@ public sealed class GetDownloadProgressEndpoint(IDownloadManager manager, IJobTr
                 CompletedLength = 0,
                 DownloadSpeed = 0,
                 Connections = 0,
+                Seeders = 0,
                 Files = [],
                 Dir = _config.DefaultPath,
                 IsMetadataDownload = true
@@ -50,6 +51,7 @@ public sealed class GetDownloadProgressEndpoint(IDownloadManager manager, IJobTr
             CompletedLength = result.CompletedLength,
             DownloadSpeed = result.DownloadSpeed,
             Connections = result.Connections,
+            Seeders = result.Seeders,
             Files = result.Files,
             Dir = result.Dir,
             IsMetadataDownload = result.Files.Count == 0 || result.Files.Any(f => f.StartsWith("[METADATA]"))

@@ -167,6 +167,10 @@ internal static unsafe partial class NativeMethods
     [LibraryImport(LibraryName)]
     public static partial int DownloadHandleGetConnections(nint handle);
 
+    /// <summary>Counts the connected peers that are seeders. 0 unless the download is a running torrent.</summary>
+    [LibraryImport(LibraryName)]
+    public static partial int GetSeederCount(nint session, ulong gid);
+
     [LibraryImport(LibraryName)]
     public static partial int DownloadHandleGetErrorCode(nint handle);
 

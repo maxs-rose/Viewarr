@@ -6,9 +6,9 @@ namespace Aria2.Interop;
 ///     A short-lived view of one download's state. Dispose it before returning control to the
 ///     aria2 event loop, since aria2 may free the download it points at.
 /// </summary>
-internal readonly unsafe ref struct DownloadHandle(nint handle) : IDisposable
+internal readonly unsafe ref struct DownloadHandle(nint handle, nint session, ulong gid) : IDisposable
 {
-    public static DownloadHandle Open(nint session, ulong gid) => new(NativeMethods.GetDownloadHandle(session, gid));
+    public static DownloadHandle Open(nint session, ulong gid) => new(NativeMethods.GetDownloadHandle(session, gid), session, gid);
 
     public bool IsValid => handle != 0;
 
@@ -38,6 +38,7 @@ internal readonly unsafe ref struct DownloadHandle(nint handle) : IDisposable
             NativeMethods.DownloadHandleGetDownloadSpeed(handle),
             NativeMethods.DownloadHandleGetUploadSpeed(handle),
             NativeMethods.DownloadHandleGetConnections(handle),
+            NativeMethods.GetSeederCount(session, gid),
             NativeMethods.DownloadHandleGetPieceLength(handle),
             NativeMethods.DownloadHandleGetNumPieces(handle),
             NullIfEmpty(NativeMethods.DownloadHandleGetBitfieldHex(handle)),

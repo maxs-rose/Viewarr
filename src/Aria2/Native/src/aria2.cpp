@@ -25,6 +25,9 @@
 #define API extern "C" __attribute__((visibility("default")))
 #endif
 
+// Defined in BtStats.cpp.
+int32_t CountSeeders(aria2::Session* session, aria2::A2Gid gid);
+
 namespace {
 
 // ---- Types shared with C# ----
@@ -467,6 +470,11 @@ API int32_t DownloadHandleGetNumPieces(void* handle) {
 
 API int32_t DownloadHandleGetConnections(void* handle) {
     return Guarded(-1, [&] { return AsHandle(handle)->getConnections(); });
+}
+
+// Takes a GID because aria2's download handles don't give access to the peers.
+API int32_t GetSeederCount(void* session, uint64_t gid) {
+    return Guarded(-1, [&] { return CountSeeders(AsSession(session), gid); });
 }
 
 API int32_t DownloadHandleGetErrorCode(void* handle) {

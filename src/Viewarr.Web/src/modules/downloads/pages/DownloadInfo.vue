@@ -31,12 +31,17 @@ const details = computed(() => {
     totalLength,
     downloadSpeed,
     connections,
+    seeders,
     dir,
   } = download.value
   return [
     {
       label: 'Downloaded',
       value: `${formatBytes(completedLength ?? 0)} of ${formatBytes(totalLength ?? 0)}`,
+    },
+    {
+      label: 'Seeders',
+      value: isMetadataDownload || status === DownloadJobStatus.Downloading ? seeders : 0,
     },
     {
       label: 'Peers',

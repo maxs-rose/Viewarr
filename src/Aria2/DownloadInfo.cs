@@ -11,6 +11,7 @@ namespace Aria2;
 /// <param name="DownloadSpeed">In bytes per second.</param>
 /// <param name="UploadSpeed">In bytes per second.</param>
 /// <param name="Connections">The number of connected peers or servers.</param>
+/// <param name="Seeders">How many of the connected peers have the whole torrent. 0 for other downloads.</param>
 /// <param name="PieceLength">In bytes.</param>
 /// <param name="NumPieces">The number of pieces.</param>
 /// <param name="Bitfield">The downloaded pieces in hexadecimal, highest bit first, or null if it has not started.</param>
@@ -27,6 +28,7 @@ public sealed record DownloadInfo(
     int DownloadSpeed,
     int UploadSpeed,
     int Connections,
+    int Seeders,
     long PieceLength,
     int NumPieces,
     string? Bitfield,

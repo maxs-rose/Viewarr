@@ -10,6 +10,7 @@ public sealed record DownloadResponse
     public required long CompletedLength { get; init; }
     public required long DownloadSpeed { get; init; }
     public required int Connections { get; init; }
+    public required int Seeders { get; init; }
     public required List<string> Files { get; init; }
 
     public required string Dir { get; init; }

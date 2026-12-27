@@ -26,6 +26,7 @@ const emit = defineEmits<Emits>()
       <sp-table-head-cell>Size</sp-table-head-cell>
       <sp-table-head-cell>Progress</sp-table-head-cell>
       <sp-table-head-cell class="w-36 flex-none">Status</sp-table-head-cell>
+      <sp-table-head-cell>Seeders</sp-table-head-cell>
       <sp-table-head-cell>Peers</sp-table-head-cell>
       <sp-table-head-cell>Down</sp-table-head-cell>
       <sp-table-head-cell class="w-24 flex-none justify-center text-center">
@@ -53,6 +54,13 @@ const emit = defineEmits<Emits>()
         </sp-table-cell>
         <sp-table-cell class="w-36 flex-none">
           <DownloadStatusTag :status="download.status" />
+        </sp-table-cell>
+        <sp-table-cell>
+          {{
+            download.isMetadataDownload || download.status === DownloadJobStatus.Downloading
+              ? download.seeders
+              : 0
+          }}
         </sp-table-cell>
         <sp-table-cell>
           {{
