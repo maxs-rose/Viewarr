@@ -1,6 +1,12 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var api = builder.AddDotnetProject("ViewarrApi", "../Viewarr");
+var db = builder.AddSqlite("Sqlite", databaseFileName: "viewarr.db");
+
+var api = builder.AddDotnetProject("ViewarrApi", "../Viewarr")
+    .WaitFor(db)
+    .WithReference(db, "Database")
+    .WithEnvironment("OTEL_DOTNET_EXPERIMENTAL_EFCORE_ENABLE_TRACE_DB_QUERY_PARAMETERS", "true")
+    .WithEnvironment("OTEL_SEMCONV_STABILITY_OPT_IN", "database");
 
 builder.AddViteApp("ViewarrWeb", "../Viewarr.Web")
     .WithPnpm()

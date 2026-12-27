@@ -5,7 +5,7 @@ using Viewarr.Modules.Downloads.Endpoints;
 
 namespace Viewarr.Modules.Downloads.Consumers;
 
-public sealed class DownloadUpdatedHandler(ILogger<DownloadUpdatedHandler> logger) : IEventHandler<DownloadUpdate>
+public sealed class DownloadUpdatedHandler : IEventHandler<DownloadUpdate>
 {
     public Task HandleAsync(DownloadUpdate @event, CancellationToken ct)
     {

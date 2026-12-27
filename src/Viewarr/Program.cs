@@ -7,11 +7,13 @@ using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.Extensions.Diagnostics.Metrics;
 using Microsoft.Extensions.Diagnostics.Tracing;
 using OpenTelemetry;
+using OpenTelemetry.Trace;
 using Serilog;
 using Viewarr;
 using Viewarr.Extensions;
 using Viewarr.Jobs;
 using Viewarr.Modules.Downloads;
+using Viewarr.Persistance.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -61,7 +63,7 @@ builder.Services.AddMetrics(x => x.AddConfiguration(builder.Configuration.GetSec
 
 builder.Services.AddOpenTelemetry()
     .WithMetrics()
-    .WithTracing()
+    .WithTracing(x => x.AddEntityFrameworkCoreInstrumentation())
     .UseOtlpExporter();
 
 var app = builder.Build();

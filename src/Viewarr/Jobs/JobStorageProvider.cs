@@ -1,95 +1,151 @@
 using FastEndpoints;
+using Microsoft.EntityFrameworkCore;
 using Viewarr.Modules.Downloads.Jobs;
 using Viewarr.Modules.Downloads.Services;
+using Viewarr.Persistance;
+using Viewarr.Persistance.Models;
 
 namespace Viewarr.Jobs;
 
-internal sealed class JobStorageProvider : IJobStorageProvider<JobRecord>, IJobResultProvider, IDownloadManager
+internal sealed class JobStorageProvider(IDbContextFactory<ViewarrDbContext> contextFactory) : IJobStorageProvider<JobRecord>, IJobResultProvider, IDownloadManager
 {
-    private readonly List<JobRecord> _jobs = [];
+    private static readonly string DownloadJobQueue = $"{typeof(DownloadCommand).FullName}";
 
     public async Task<bool> DownloadExists(Guid id, CancellationToken ct)
     {
-        return _jobs.Any(x => x.TrackingID == id);
+        await using var db = await contextFactory.CreateDbContextAsync(ct);
+
+        return await db.Jobs
+            .Where(x => x.CommandType == DownloadJobQueue)
+            .AnyAsync(x => x.TrackingID == id, ct);
     }
 
     public async Task<Guid?> RemoveDownload(Guid id, CancellationToken ct)
     {
         await JobTracker<DownloadCommand>.CancelJobAsync(id, ct);
 
-        var jobDetails = _jobs.FirstOrDefault(x => x.TrackingID == id);
+        await using var db = await contextFactory.CreateDbContextAsync(ct);
 
-        if (jobDetails is null or { Command: not DownloadCommand }) return null;
+        var jobDetails = await db.Jobs
+            .Where(x => x.CommandType == DownloadJobQueue)
+            .FirstOrDefaultAsync(x => x.TrackingID == id, ct);
 
-        _jobs.Remove(jobDetails);
+        if (jobDetails is null) return null;
 
-        return ((DownloadCommand)jobDetails.Command).TrackingID;
+        db.Jobs.Remove(jobDetails);
+        await db.SaveChangesAsync(ct);
+
+        return jobDetails.GetCommand<DownloadCommand>().TrackingID;
     }
 
     public async Task<DownloadResult?> Download(Guid id, CancellationToken ct)
     {
-        return _jobs.Where(x => x.Command is DownloadCommand)
-            .Where(x => x.TrackingID == id)
-            .Select(x => (DownloadResult?)x.Result)
-            .FirstOrDefault();
+        await using var db = await contextFactory.CreateDbContextAsync(ct);
+
+        var job = await db.Jobs
+            .Where(x => x.CommandType == DownloadJobQueue)
+            .FirstOrDefaultAsync(x => x.TrackingID == id, ct);
+
+        return job?.GetResult<DownloadResult>();
     }
 
     public async Task<Dictionary<Guid, DownloadResult>> Downloads(CancellationToken ct)
     {
-        return _jobs.Where(x => x.Command is DownloadCommand)
-            .ToDictionary(x => x.TrackingID, x => (DownloadResult?)x.Result ?? new DownloadResult { Status = DownloadJobStatus.Pending });
+        await using var db = await contextFactory.CreateDbContextAsync(ct);
+
+        var jobs = await db.Jobs
+            .Where(x => x.CommandType == DownloadJobQueue)
+            .ToListAsync(ct);
+
+        return jobs.ToDictionary(x => x.TrackingID, x => x.GetResult<DownloadResult>() ?? new DownloadResult { Status = DownloadJobStatus.Pending });
     }
 
-    public Task StoreJobResultAsync<TResult>(Guid trackingId, TResult result, CancellationToken ct)
+    public async Task StoreJobResultAsync<TResult>(Guid trackingId, TResult result, CancellationToken ct)
     {
-        _jobs.FirstOrDefault(x => x.TrackingID == trackingId)?.Result = result;
-        return Task.CompletedTask;
+        await using var db = await contextFactory.CreateDbContextAsync(ct);
+
+        var job = await db.Jobs.FirstOrDefaultAsync(x => x.TrackingID == trackingId, ct);
+
+        if (job is null) return;
+
+        job.SetResult(result);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task<TResult?> GetJobResultAsync<TResult>(Guid trackingId, CancellationToken ct)
     {
-        return (TResult?)_jobs.FirstOrDefault(x => x.TrackingID == trackingId)?.Result;
+        await using var db = await contextFactory.CreateDbContextAsync(ct);
+
+        var job = await db.Jobs.FirstOrDefaultAsync(x => x.TrackingID == trackingId, ct);
+
+        return job is null ? default : job.GetResult<TResult>();
     }
 
-    public Task StoreJobAsync(JobRecord r, CancellationToken _)
+    public async Task StoreJobAsync(JobRecord r, CancellationToken ct)
     {
-        _jobs.Add(r);
-        return Task.CompletedTask;
+        await using var db = await contextFactory.CreateDbContextAsync(ct);
+
+        db.Jobs.Add(r);
+        await db.SaveChangesAsync(ct);
     }
 
-    public Task<ICollection<JobRecord>> GetNextBatchAsync(PendingJobSearchParams<JobRecord> parameters)
+    public async Task<ICollection<JobRecord>> GetNextBatchAsync(PendingJobSearchParams<JobRecord> parameters)
     {
-        var result = _jobs
-            .Where(parameters.Match.Compile())
+        await using var db = await contextFactory.CreateDbContextAsync(parameters.CancellationToken);
+
+        return await db.Jobs
+            .Where(parameters.Match)
             .Take(parameters.Limit)
-            .ToList();
-
-        return Task.FromResult<ICollection<JobRecord>>(result);
+            .ToListAsync(parameters.CancellationToken);
     }
 
-    public Task MarkJobAsCompleteAsync(JobRecord r, CancellationToken ct)
+    public async Task MarkJobAsCompleteAsync(JobRecord r, CancellationToken ct)
     {
-        _jobs.FirstOrDefault(x => x.TrackingID == r.TrackingID)?.IsComplete = true;
-        return Task.CompletedTask;
+        await using var db = await contextFactory.CreateDbContextAsync(ct);
+
+        var job = await db.Jobs.FirstOrDefaultAsync(x => x.TrackingID == r.TrackingID, ct);
+
+        if (job is null) return;
+
+        job.IsComplete = true;
+        await db.SaveChangesAsync(ct);
     }
 
-    public Task CancelJobAsync(Guid trackingId, CancellationToken ct)
+    public async Task CancelJobAsync(Guid trackingId, CancellationToken ct)
     {
-        _jobs.FirstOrDefault(x => x.TrackingID == trackingId)?.IsComplete = true;
-        _jobs.FirstOrDefault(x => x.TrackingID == trackingId)?.IsCancelled = true;
-        return Task.CompletedTask;
+        await using var db = await contextFactory.CreateDbContextAsync(ct);
+
+        var job = await db.Jobs.FirstOrDefaultAsync(x => x.TrackingID == trackingId, ct);
+
+        if (job is null) return;
+
+        job.IsComplete = true;
+        job.IsCancelled = true;
+        await db.SaveChangesAsync(ct);
     }
 
-    public Task OnHandlerExecutionFailureAsync(JobRecord r, Exception exception, CancellationToken ct)
+    public async Task OnHandlerExecutionFailureAsync(JobRecord r, Exception exception, CancellationToken ct)
     {
-        _jobs.FirstOrDefault(x => x.TrackingID == r.TrackingID)?.ExecuteAfter = DateTime.UtcNow.AddMinutes(1);
-        return Task.CompletedTask;
+        await using var db = await contextFactory.CreateDbContextAsync(ct);
+
+        var job = await db.Jobs.FirstOrDefaultAsync(x => x.TrackingID == r.TrackingID, ct);
+
+        if (job is null) return;
+
+        job.ExecuteAfter = DateTime.UtcNow.AddMinutes(1);
+        await db.SaveChangesAsync(ct);
     }
 
-    public Task PurgeStaleJobsAsync(StaleJobSearchParams<JobRecord> parameters)
+    public async Task PurgeStaleJobsAsync(StaleJobSearchParams<JobRecord> parameters)
     {
-        _jobs.RemoveAll(x => parameters.Match.Compile().Invoke(x));
-        return Task.CompletedTask;
+        await using var db = await contextFactory.CreateDbContextAsync(parameters.CancellationToken);
+
+        var jobs = await db.Jobs
+            .Where(parameters.Match)
+            .ToListAsync(parameters.CancellationToken);
+
+        db.Jobs.RemoveRange(jobs);
+        await db.SaveChangesAsync(parameters.CancellationToken);
     }
 
     public bool DistributedJobProcessingEnabled => false;
