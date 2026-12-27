@@ -1,5 +1,6 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Viewarr.Jobs;
 using Viewarr.Modules;
 using Viewarr.Modules.Downloads;
@@ -19,10 +20,12 @@ public static class HostBuilderExtensions
                 builder.Services.AddDatabase<SqlLiteViewarrDbContext>(o => o.UseSqlite(builder.Configuration.GetConnectionString("Database")));
                 break;
             case "SqlServer":
-                builder.Services.AddDatabase<SqlServerViewarrDbContext>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("Database")));
+                builder.Services.AddDatabase<SqlServerViewarrDbContext>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("Database"),
+                    x => x.MigrationsHistoryTable(HistoryRepository.DefaultTableName, ViewarrDbContext.Schema)));
                 break;
             case "Postgres":
-                builder.Services.AddDatabase<PostgresViewarrDbContext>(o => o.UseNpgsql(builder.Configuration.GetConnectionString("Database")));
+                builder.Services.AddDatabase<PostgresViewarrDbContext>(o => o.UseNpgsql(builder.Configuration.GetConnectionString("Database"),
+                    x => x.MigrationsHistoryTable(HistoryRepository.DefaultTableName, ViewarrDbContext.Schema)));
                 break;
             case "InMemory":
                 builder.Services.AddDatabase<InMemoryViewarrDbContext>(o => o.UseInMemoryDatabase($"Viewarr_{Guid.NewGuid()}"));

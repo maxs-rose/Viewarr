@@ -23,11 +23,13 @@ internal sealed class PostgresViewarrDbContext(DbContextOptions<PostgresViewarrD
 
 public abstract class ViewarrDbContext(DbContextOptions options) : DbContext(options)
 {
+    public const string Schema = "viewarr";
+
     public DbSet<JobRecord> Jobs { get; set; } = default!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasDefaultSchema("viewarr");
+        modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
         base.OnModelCreating(modelBuilder);
