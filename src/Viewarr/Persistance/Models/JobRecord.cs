@@ -10,6 +10,7 @@ public record JobRecord : IJobStorageRecord, IJobResultStorage, IHasCommandType
     public string CommandJson { get; set; } = default!;
     public string? ResultJson { get; set; }
     public bool IsCancelled { get; set; }
+    public int FailureCount { get; set; }
 
     public string CommandType { get; set; } = default!;
     [NotMapped] public object? Result { get; set; }

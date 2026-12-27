@@ -16,7 +16,7 @@ partial class PostgresViewarrDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227191354_AddJobStorage";
+    public override string LastMigrationId => "20261227193941_AddJobFailureCount";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -47,6 +47,9 @@ partial class PostgresViewarrDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTime>("ExpireOn")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("FailureCount")
+                    .HasColumnType("integer");
 
                 b.Property<bool>("IsCancelled")
                     .HasColumnType("boolean");

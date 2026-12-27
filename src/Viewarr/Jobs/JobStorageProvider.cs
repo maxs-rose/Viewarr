@@ -9,6 +9,8 @@ namespace Viewarr.Jobs;
 
 internal sealed class JobStorageProvider(IDbContextFactory<ViewarrDbContext> contextFactory) : IJobStorageProvider<JobRecord>, IJobResultProvider, IDownloadManager
 {
+    private const int MaxFailures = 5;
+
     private static readonly string DownloadJobQueue = $"{typeof(DownloadCommand).FullName}";
 
     public async Task<bool> DownloadExists(Guid id, CancellationToken ct)
@@ -133,6 +135,10 @@ internal sealed class JobStorageProvider(IDbContextFactory<ViewarrDbContext> con
         if (job is null) return;
 
         job.ExecuteAfter = DateTime.UtcNow.AddMinutes(1);
+
+        if (exception is not OperationCanceledException && ++job.FailureCount >= MaxFailures)
+            job.IsComplete = true;
+
         await db.SaveChangesAsync(ct);
     }
 
@@ -142,6 +148,7 @@ internal sealed class JobStorageProvider(IDbContextFactory<ViewarrDbContext> con
 
         var jobs = await db.Jobs
             .Where(parameters.Match)
+            .Where(x => x.CommandType != DownloadJobQueue || x.IsCancelled)
             .ToListAsync(parameters.CancellationToken);
 
         db.Jobs.RemoveRange(jobs);

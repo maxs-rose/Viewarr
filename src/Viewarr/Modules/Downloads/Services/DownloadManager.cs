@@ -10,12 +10,14 @@ public sealed class DownloadManager(
     IDownloadManager downloadManager,
     Aria2Lib aria2)
 {
+    private static DateTime NeverExpires => DateTime.UtcNow.AddYears(100);
+
     public async Task<Guid> AddUri(string uri, string dir, CancellationToken ct)
     {
         if (uri.StartsWith("magnet:"))
-            return await new DownloadCommand(DownloadType.Magnet, uri, dir).QueueJobAsync(ct: ct);
+            return await new DownloadCommand(DownloadType.Magnet, uri, dir).QueueJobAsync(expireOn: NeverExpires, ct: ct);
         if (uri.StartsWith("http://") || uri.StartsWith("https://"))
-            return await new DownloadCommand(DownloadType.Direct, uri, dir).QueueJobAsync(ct: ct);
+            return await new DownloadCommand(DownloadType.Direct, uri, dir).QueueJobAsync(expireOn: NeverExpires, ct: ct);
 
         throw new ArgumentException("Invalid uri must start with one of 'magnet:', 'http://', or 'https://'", nameof(uri));
     }
@@ -25,7 +27,7 @@ public sealed class DownloadManager(
         return await new DownloadCommand(DownloadType.Torrent, string.Empty, dir)
         {
             Torrent = torrent
-        }.QueueJobAsync(ct: ct);
+        }.QueueJobAsync(expireOn: NeverExpires, ct: ct);
     }
 
     public async Task<bool> CancelDownload(Guid id, CancellationToken ct)
