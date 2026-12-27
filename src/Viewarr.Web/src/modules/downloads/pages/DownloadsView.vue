@@ -7,7 +7,7 @@ import {
   useDownloads,
   useRemoveDownload,
 } from '@/modules/downloads/downloads'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import DownloadTable from '../components/DownloadTable.vue'
 import DownloadEventProvider from '../providers/DownloadEventProvider.vue'
@@ -39,6 +39,8 @@ const filterSelected = (event: Event) => {
 const onSelected = async (id: string) => {
   await router.push({ name: 'downloads-info', params: { id } })
 }
+
+const selectedDownloads = computed(() => downloadsByStatus.value[selected.value])
 
 const onRemove = async (id: string) => {
   removeDownload(
@@ -80,7 +82,7 @@ const onRemove = async (id: string) => {
       </template>
 
       <DownloadTable
-        :downloads="downloads ?? {}"
+        :downloads="selectedDownloads"
         :removing="isRemoving"
         @abort="onRemove"
         @selected="onSelected"
