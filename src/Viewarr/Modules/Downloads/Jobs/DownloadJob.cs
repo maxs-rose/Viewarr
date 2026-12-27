@@ -2,6 +2,7 @@ using Aria2;
 using Destructurama.Attributed;
 using FastEndpoints;
 using Viewarr.Jobs;
+using Viewarr.Modules.Downloads.Contracts.Events;
 
 namespace Viewarr.Modules.Downloads.Jobs;
 
@@ -57,6 +58,7 @@ public sealed class DownloadJob(
 ) : ICommandHandler<DownloadCommand, DownloadResult>
 {
     private static readonly TimeSpan ProgressInterval = TimeSpan.FromSeconds(1);
+    private DownloadResult? _lastPublished;
 
     public async Task<DownloadResult> ExecuteAsync(DownloadCommand command, CancellationToken ct)
     {
@@ -65,7 +67,7 @@ public sealed class DownloadJob(
             Status = DownloadJobStatus.Pending,
             Dir = command.OutputDir
         };
-        await tracker.StoreJobResultAsync(command.TrackingID, download, ct);
+        await StoreJobResultAsync(command.TrackingID, download, ct);
 
         await using var cancel = ct.Register(() =>
         {
@@ -73,34 +75,35 @@ public sealed class DownloadJob(
             download.Status = lifetime.ApplicationStopping.IsCancellationRequested ? DownloadJobStatus.Pending : DownloadJobStatus.Cancelled;
             aria2.CancelDownload(command.TrackingID);
 
-            tracker.StoreJobResultAsync(command.TrackingID, download, CancellationToken.None).GetAwaiter().GetResult();
+            StoreJobResultAsync(command.TrackingID, download, CancellationToken.None).GetAwaiter().GetResult();
         });
 
         try
         {
             download.Status = DownloadJobStatus.Downloading;
-            await tracker.StoreJobResultAsync(command.TrackingID, download, ct);
+            await StoreJobResultAsync(command.TrackingID, download, ct);
 
             var downloadTask = StartDownload(command, ct);
 
             // The delay ignores ct because cancelling already ends downloadTask, and with it the loop.
             while (await Task.WhenAny(downloadTask, Task.Delay(ProgressInterval, CancellationToken.None)) != downloadTask)
             {
-                await UpdateProgress(command.TrackingID, download);
-                await tracker.StoreJobResultAsync(command.TrackingID, download, ct);
+                await UpdateProgress(command.TrackingID, download, ct);
+                await StoreJobResultAsync(command.TrackingID, download, ct);
             }
 
             var downloadStatus = await downloadTask;
-            await UpdateProgress(command.TrackingID, download);
-
             download.Status = downloadStatus == DownloadStatus.Complete ? DownloadJobStatus.Finished : DownloadJobStatus.Failed;
+            await UpdateProgress(command.TrackingID, download, ct);
+
+            await StoreJobResultAsync(command.TrackingID, download, ct);
 
             return download;
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
             download.Status = DownloadJobStatus.Failed;
-            await tracker.StoreJobResultAsync(command.TrackingID, download, ct);
+            await StoreJobResultAsync(command.TrackingID, download, ct);
             throw;
         }
     }
@@ -120,7 +123,7 @@ public sealed class DownloadJob(
         };
     }
 
-    private async Task UpdateProgress(Guid id, DownloadResult result)
+    private async Task UpdateProgress(Guid id, DownloadResult result, CancellationToken ct)
     {
         var status = await aria2.TellStatusAsync(id);
 
@@ -146,5 +149,18 @@ public sealed class DownloadJob(
             .ToList();
 
         logger.LogTrace("Download: {@Status}", result);
+    }
+
+    private async Task StoreJobResultAsync(Guid id, DownloadResult result, CancellationToken ct)
+    {
+        var unchanged = _lastPublished is not null
+                        && _lastPublished.Files.SequenceEqual(result.Files)
+                        && _lastPublished == result with { Files = _lastPublished.Files };
+
+        if (unchanged) return;
+        _lastPublished = result with { };
+
+        await tracker.StoreJobResultAsync(id, result, ct);
+        await new DownloadUpdate(id).PublishAsync(Mode.WaitForNone, ct);
     }
 }

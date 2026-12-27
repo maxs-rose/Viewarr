@@ -38,6 +38,7 @@ import '@spectrum-web-components/tabs/sp-tab.js'
 import '@spectrum-web-components/tabs/sp-tab-panel.js'
 import '@spectrum-web-components/tabs/sp-tabs.js'
 import '@spectrum-web-components/tabs/sp-tabs-overflow.js'
+import '@spectrum-web-components/toast/sp-toast.js'
 
 // Icons
 import '@spectrum-web-components/icons-workflow/icons/sp-icon-device-desktop.js'

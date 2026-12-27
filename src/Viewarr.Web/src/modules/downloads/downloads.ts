@@ -4,7 +4,7 @@ import {
   type DownloadResponse,
 } from '@/lib/clients/Api'
 import { useApi } from '@/lib/useApi'
-import { useMutation, useQuery } from '@tanstack/vue-query'
+import { CancelledError, QueryClient, useMutation, useQuery } from '@tanstack/vue-query'
 import { computed, type MaybeRef } from 'vue'
 
 export const progressOf = ({ completedLength, totalLength }: DownloadResponse) =>
@@ -38,7 +38,6 @@ export const formatBytes = (bytes: number) => {
 export const useDownloads = () => {
   const query = useQuery({
     queryKey: ['downloads'],
-    refetchInterval: 1_000,
     queryFn: async ({ signal }) => {
       const api = useApi()
 
@@ -86,23 +85,64 @@ export const useDownloads = () => {
   return { ...query, byStatus, downloadSpeed }
 }
 
+const downloadData = async (id: string, signal: AbortSignal) => {
+  const api = useApi()
+
+  const res = await api.downloads.getDownloadProgressEndpoint({ downloadId: id }, { signal })
+
+  if (!res.ok) throw new Error('Failed to get download')
+
+  return res.data
+}
+
 export const useDownload = (id: MaybeRef<string>) => {
   const query = useQuery({
     queryKey: ['downloads', id] as const,
-    refetchInterval: 1_000,
     queryFn: async ({ queryKey, signal }) => {
-      const api = useApi()
       const [, id] = queryKey
 
-      const res = await api.downloads.getDownloadProgressEndpoint({ downloadId: id }, { signal })
-
-      if (!res.ok) throw new Error('Failed to get download')
-
-      return res.data
+      return await downloadData(id, signal)
     },
   })
 
   return { ...query }
+}
+
+export const updateDownload = async (id: string, client: QueryClient) => {
+  const data = client.getQueryData<Record<string, DownloadResponse>>(['downloads'])
+
+  if (!data) return
+  if (!(id in data)) {
+    await client.invalidateQueries({
+      queryKey: ['downloads'],
+      exact: true,
+    })
+    return
+  }
+
+  await client.cancelQueries({ queryKey: ['downloads', id], exact: true })
+
+  try {
+    const download = await client.query({
+      queryKey: ['downloads', id] as const,
+      queryFn: async ({ queryKey, signal }) => {
+        const [, id] = queryKey
+
+        return await downloadData(id, signal)
+      },
+      staleTime: 0,
+    })
+
+    client.setQueryData<Record<string, DownloadResponse>>(['downloads'], (x) => {
+      if (!x) return
+
+      return { ...x, [id]: download }
+    })
+  } catch (err) {
+    if (err instanceof CancelledError) return
+
+    await client.invalidateQueries({ queryKey: ['downloads'], exact: true })
+  }
 }
 
 export const useRemoveDownload = () =>
@@ -118,14 +158,14 @@ export const useRemoveDownload = () =>
       return res.data
     },
     onSuccess: async (_, __, ___, { client }) => {
-      await client.invalidateQueries({ queryKey: ['downloads'] })
+      await client.invalidateQueries({ queryKey: ['downloads'], exact: true })
     },
   })
 
 export const useDhtNodes = () =>
   useQuery({
     queryKey: ['dht', 'count'],
-    refetchInterval: 10_000,
+    refetchInterval: 30_000,
     queryFn: async ({ signal }) => {
       const api = useApi()
 

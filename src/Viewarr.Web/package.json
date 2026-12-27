@@ -18,6 +18,7 @@
     "generate:client": "swagger-typescript-api generate -p ./viewarr.json -o ./src/lib/clients --api-class-name ViewarrApi --union-enums --module-name-first-tag --extract-request-params --clean-output --disable-throw-on-error"
   },
   "dependencies": {
+    "@microsoft/fetch-event-source": "^2.0.1",
     "@spectrum-web-components/action-button": "^1.12.6",
     "@spectrum-web-components/button": "^1.12.6",
     "@spectrum-web-components/checkbox": "^1.12.6",
@@ -36,10 +37,12 @@
     "@spectrum-web-components/tags": "^1.12.6",
     "@spectrum-web-components/textfield": "^1.12.6",
     "@spectrum-web-components/theme": "^1.12.6",
+    "@spectrum-web-components/toast": "^1.12.6",
     "@spectrum-web-components/tooltip": "^1.12.6",
     "@tanstack/query-broadcast-client-experimental": "^5.108.9",
     "@tanstack/vue-query": "^5.108.9",
     "@tanstack/vue-query-devtools": "^6.4.12",
+    "@vueuse/core": "^15.1.0",
     "pinia": "^4.1.0",
     "vue": "^3.5.47",
     "vue-router": "^5.6.1"

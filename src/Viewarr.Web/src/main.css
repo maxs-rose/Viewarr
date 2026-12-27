@@ -106,6 +106,7 @@
     sp-tray,
     sp-truncated,
     sp-underlay,
+    sp-toast,
     [slot='icon']
   ) {
     box-sizing: revert-layer;
