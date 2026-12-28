@@ -29,7 +29,7 @@ type Filter = (typeof filters)[number]['value']
 
 const selected = ref<Filter>('all')
 const { data: dhtNodes } = useDhtNodes()
-const { data: downloads, byStatus: downloadsByStatus, downloadSpeed } = useDownloads()
+const { byStatus: downloadsByStatus, downloadSpeed } = useDownloads()
 const { mutate: removeDownload, isPending: isRemoving } = useRemoveDownload()
 
 const filterSelected = (event: Event) => {

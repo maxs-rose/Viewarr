@@ -27,6 +27,39 @@ export const modules: [AppModule, ...AppModule[]] = [
     icon: 'sp-icon-discover',
     color: 'purple',
     view: () => import('@/modules/discover/pages/DiscoverView.vue'),
+    children: [
+      { name: 'discover-index', path: '', redirect: { name: 'discover-home' } },
+      {
+        name: 'discover-home',
+        path: 'home',
+        component: () => import('@/modules/discover/pages/PlaceholderView.vue'),
+      },
+      {
+        name: 'discover-tv',
+        path: 'tv',
+        component: () => import('@/modules/discover/pages/PlaceholderView.vue'),
+      },
+      {
+        name: 'discover-movies',
+        path: 'movies',
+        component: () => import('@/modules/discover/pages/PlaceholderView.vue'),
+      },
+      {
+        name: 'discover-requests',
+        path: 'requests',
+        component: () => import('@/modules/discover/pages/PlaceholderView.vue'),
+      },
+      {
+        name: 'discover-blocklist',
+        path: 'blocklist',
+        component: () => import('@/modules/discover/pages/PlaceholderView.vue'),
+      },
+      {
+        name: 'discover-settings',
+        path: 'settings',
+        component: () => import('@/modules/discover/pages/PlaceholderView.vue'),
+      },
+    ],
   },
   {
     name: 'library',
