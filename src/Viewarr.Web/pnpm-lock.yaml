@@ -14,10 +14,22 @@ importers:
       '@spectrum-web-components/action-button':
         specifier: ^1.12.6
         version: 1.12.6
+      '@spectrum-web-components/asset':
+        specifier: ^1.12.6
+        version: 1.12.6
       '@spectrum-web-components/button':
         specifier: ^1.12.6
         version: 1.12.6
+      '@spectrum-web-components/card':
+        specifier: ^1.12.6
+        version: 1.12.6
       '@spectrum-web-components/checkbox':
+        specifier: ^1.12.6
+        version: 1.12.6
+      '@spectrum-web-components/combobox':
+        specifier: ^1.12.6
+        version: 1.12.6
+      '@spectrum-web-components/dialog':
         specifier: ^1.12.6
         version: 1.12.6
       '@spectrum-web-components/divider':
@@ -29,6 +41,9 @@ importers:
       '@spectrum-web-components/icons-workflow':
         specifier: ^1.12.6
         version: 1.12.6
+      '@spectrum-web-components/illustrated-message':
+        specifier: ^1.12.6
+        version: 1.12.6
       '@spectrum-web-components/menu':
         specifier: ^1.12.6
         version: 1.12.6
@@ -38,13 +53,22 @@ importers:
       '@spectrum-web-components/picker':
         specifier: ^1.12.6
         version: 1.12.6
+      '@spectrum-web-components/popover':
+        specifier: ^1.12.6
+        version: 1.12.6
       '@spectrum-web-components/progress-bar':
         specifier: ^1.12.6
         version: 1.12.6
       '@spectrum-web-components/progress-circle':
         specifier: ^1.12.6
         version: 1.12.6
+      '@spectrum-web-components/search':
+        specifier: ^1.12.6
+        version: 1.12.6
       '@spectrum-web-components/sidenav':
+        specifier: ^1.12.6
+        version: 1.12.6
+      '@spectrum-web-components/slider':
         specifier: ^1.12.6
         version: 1.12.6
       '@spectrum-web-components/split-view':
@@ -69,6 +93,9 @@ importers:
         specifier: ^1.12.6
         version: 1.12.6
       '@spectrum-web-components/tooltip':
+        specifier: ^1.12.6
+        version: 1.12.6
+      '@spectrum-web-components/underlay':
         specifier: ^1.12.6
         version: 1.12.6
       '@tanstack/query-broadcast-client-experimental':
@@ -414,6 +441,9 @@ packages:
 
   '@internationalized/number@3.6.10':
     resolution: {integrity: sha512-3O/Lxb+GVotSWoHnDdAAMk1EZGvONa7hAKr+YCCMsSjpfbCg0Z7Yx1QrQueTCfJR+unaIBQ+yJqrN53WNPwyfA==}
+
+  '@internationalized/number@3.6.5':
+    resolution: {integrity: sha512-6hY4Kl4HPBvtfS62asS/R22JzNNy8vi/Ssev7x6EobfCp+9QIB2hKvI2EtbdJ0VSQacxVNtqhE/NmF/NZ0gm6g==}
 
   '@isaacs/nonrecursive-glob-match@1.1.11':
     resolution: {integrity: sha512-sOusAQgGncjOTVw+B4F9fZOiyW4Azu+iMCg7zGOSCCUE6G3NgYL7FITkl2vb1sKbSTbZq+7vbd9OYqcGi4ls2g==}
@@ -902,11 +932,23 @@ packages:
   '@spectrum-web-components/action-button@1.12.6':
     resolution: {integrity: sha512-GW0MPcXYbCPm/cJxUdAENy7SJbgJQHqdEFGUDVnGVCFkCEDUmBhJP6UCQfZs6aTWbVsk/k8FR9BcYSB+C2uzUA==}
 
+  '@spectrum-web-components/alert-dialog@1.12.6':
+    resolution: {integrity: sha512-obbXm+zhVP5kEG+CrrDQNgGbPAPmVKsVaIsmRdTe/4l+PPgWqkmX4SoVub3P0NvPJqATUhaRXttpXIX+MSfqEg==}
+
+  '@spectrum-web-components/asset@1.12.6':
+    resolution: {integrity: sha512-8PLLAiWjYy76dPdo2h2+zQ8GPM9BhljGnM7h34La8vmM/z4AJv4R4TiCOCsT1Due2zXpQgDBCwMe57i1StkVIw==}
+
   '@spectrum-web-components/base@1.12.6':
     resolution: {integrity: sha512-m9mlaj2ZkJ2LDHk3w9eQRL9CPAKSE2V7N+ndf1GUyOC8NWUICd9OE+rAgi+4ioN0+l8W2v4Xs62S9RZdilnlgQ==}
 
+  '@spectrum-web-components/button-group@1.12.6':
+    resolution: {integrity: sha512-OVAkmo65CcDk3uFZyc+FPfPe9xBbQ5O3utdp8HscLC7mrVGhDusADsoOdKSMQH1JPa2BMVskJ5sy2rQIlh/uzg==}
+
   '@spectrum-web-components/button@1.12.6':
     resolution: {integrity: sha512-EIylOPleVpRjqTcG1/V1mq6sRvpzSU5ki2hq/LhIEmxXAKTDrWq5sGr1HGkPsRrwxRmANF8x6czyDhlb1bQsvg==}
+
+  '@spectrum-web-components/card@1.12.6':
+    resolution: {integrity: sha512-Nq7E3wyiwoG1v6Y3jq3yHvgtZlxSbk2bGjtcrlCoRpWKNZDX5H3lSuw2UFQoLW6gtDg8CxF99Fnh6gRP0jruCw==}
 
   '@spectrum-web-components/checkbox@1.12.6':
     resolution: {integrity: sha512-cmqAmdSMnJE+R/dOVXgfrU5/GDeyWNg8WSj7oaCRc37iLJ1AC1uBA0aKsSAAG9msYqadCdgL7ijZMPNHGW1syA==}
@@ -916,6 +958,12 @@ packages:
 
   '@spectrum-web-components/close-button@1.12.6':
     resolution: {integrity: sha512-WOVKYLOWMC6ST1OB170tBW2QtMyiPFdh+cOaZN+K2sxsD/JmOIQTtgR1QNHHzpM+oFZ3/KX0m3CvO2iGsf57hQ==}
+
+  '@spectrum-web-components/combobox@1.12.6':
+    resolution: {integrity: sha512-2M9on+WpOky870kz4hy0xgW+WHOhBKJOFctEYoUw4Q60mFTTyCIDqtjNS7uka18p6zEN3lXa3SEHogFboyddZA==}
+
+  '@spectrum-web-components/dialog@1.12.6':
+    resolution: {integrity: sha512-nd4GvRgGMooschluACW7yXyTkE968NFVidN5Nz1agBzOJ4uNWfMNe93/q9LxGjNC+NYyC2MOolk5WQcBN1eTCw==}
 
   '@spectrum-web-components/divider@1.12.6':
     resolution: {integrity: sha512-BfoAKAof2C+n8jZ7Dcsq650zf9QK9Asfs2VFXZOVY3UvAGr2K6oJrCpTYtr4/DeYy8im0xW/OR5gcIewmpOu0g==}
@@ -938,14 +986,26 @@ packages:
   '@spectrum-web-components/iconset@1.12.6':
     resolution: {integrity: sha512-SLnlERujgUKOJd3nlN1ENM91WrMoKdIZZ+Tf5rQYZg0bQzf4rmMmOXYa+2mU1Bo29PXGRM7l3QUEP1NVq+Icww==}
 
+  '@spectrum-web-components/illustrated-message@1.12.6':
+    resolution: {integrity: sha512-520LclUGItRM4fYTvMb27VsGNfWD0CuCRCWiJscfu4p+OP9pIa673afbPfbJeA/lE+pU652Hyx9Lkft0ch0y/w==}
+
+  '@spectrum-web-components/infield-button@1.12.6':
+    resolution: {integrity: sha512-nf29rcDZUo1EpUT5OXb9vb3dYBjVyyzzuRVvSD9c4PL91tbb4sywl1FX8qo4zEkzNZM8xQEpn4fMfyG28WdIJQ==}
+
   '@spectrum-web-components/menu@1.12.6':
     resolution: {integrity: sha512-4l6D58WTSHHiGXpMe+vzUJdL2WMfiY2PlZqb8SqCZzGAeYPFiVACbPPUWxiOD1p2vBP4gPnHqMW1Q4BbSmBiDw==}
 
   '@spectrum-web-components/modal@1.12.6':
     resolution: {integrity: sha512-Zjec/Y9ma/bDfauYF/aaoWPvP+JQsS+uCsJckjqF1RfP1YjzyVr01e/Ge3lJbRB+E0FIuHf9X9MrcenptgVq8w==}
 
+  '@spectrum-web-components/number-field@1.12.6':
+    resolution: {integrity: sha512-MGApChxCu62hj6+p/zf2EgpL8165KA3Jl2nQT0qEmPUrTabhG3Z9IhD3tzw2Q1BNzOUwa3Sdokw1hFAvHkh3nA==}
+
   '@spectrum-web-components/overlay@1.12.6':
     resolution: {integrity: sha512-d/qVSkpNJ/nfbjDCVujg7yrYinniGmPr+lnCtIf2wN7v2Pe37BvFfB5AlGTVj/VWwM3AnmMrkXxW3PUqym8ovg==}
+
+  '@spectrum-web-components/picker-button@1.12.6':
+    resolution: {integrity: sha512-QfivMJnQad0sCDX6xFe0kLuDwLbC4E8GXREqQDd5UBqgWn1jxC0GA+H4rFdY671wO850OZBQskBTP+V7jC+wkg==}
 
   '@spectrum-web-components/picker@1.12.6':
     resolution: {integrity: sha512-e7suDNc73Y3OdR+NLkN8JPrsGHrZFaY7Ck9Tu8KXBvX2WiwTLeVziulp9GL44Wn5k2+NkhjeD5Tj7EaWTZXHfw==}
@@ -962,11 +1022,17 @@ packages:
   '@spectrum-web-components/reactive-controllers@1.12.6':
     resolution: {integrity: sha512-ThcL7mFJW1HOTTT9JvHLHkfGY/1uK3EEn9zjSJyO1ZVIDflmwtJW+JmdXALPo6fTHTBF70KIht9IV3B52uj0lg==}
 
+  '@spectrum-web-components/search@1.12.6':
+    resolution: {integrity: sha512-pThDBvqJoFsD6O5JvDgEC7LhdeOGBU7VK0ffoZGp3kbuQ79aerlhYja1pWR0AQbSTxNgGfyFt2rQ7yZngMvy4w==}
+
   '@spectrum-web-components/shared@1.12.6':
     resolution: {integrity: sha512-2eioMeOaohFoTIYG5UIPNLAMca+0+INvfO4XeiNIxJvXuWlxTgwoJaBROS7DE9qtRBDEjUbRpDmwrMRXYf3dsw==}
 
   '@spectrum-web-components/sidenav@1.12.6':
     resolution: {integrity: sha512-NJ/Z2x4PycJCVjL4gqt5MueNndI1avFFHgSKyW6KDC8vd87H7SkQeB/21qF/7i4ZgXgdnO0eWcmqkN3gYJuM7w==}
+
+  '@spectrum-web-components/slider@1.12.6':
+    resolution: {integrity: sha512-TevXnY/OQePgsFPqexAQkaokxwmcGaGyE4rwgVU0KnQnZq5gW1de62dV+sixFaw9Ueq2QMoPh49xYNbKgHFLsQ==}
 
   '@spectrum-web-components/split-view@1.12.6':
     resolution: {integrity: sha512-lnlNPZ8Je06nLmLLu4kjRqsploGh5bmcwq4oxIt8hZuI5WIMr+KRkCY/sv2Y8S0ajZcNYu32gHxiOx6Z2Ml/dw==}
@@ -2970,6 +3036,10 @@ snapshots:
     dependencies:
       '@swc/helpers': 0.5.24
 
+  '@internationalized/number@3.6.5':
+    dependencies:
+      '@swc/helpers': 0.5.24
+
   '@isaacs/nonrecursive-glob-match@1.1.11': {}
 
   '@jridgewell/gen-mapping@0.3.13':
@@ -3296,9 +3366,28 @@ snapshots:
       '@spectrum-web-components/icons-ui': 1.12.6
       '@spectrum-web-components/shared': 1.12.6
 
+  '@spectrum-web-components/alert-dialog@1.12.6':
+    dependencies:
+      '@lit-labs/observers': 2.0.2
+      '@spectrum-web-components/base': 1.12.6
+      '@spectrum-web-components/button': 1.12.6
+      '@spectrum-web-components/button-group': 1.12.6
+      '@spectrum-web-components/divider': 1.12.6
+      '@spectrum-web-components/icons-workflow': 1.12.6
+      '@spectrum-web-components/shared': 1.12.6
+
+  '@spectrum-web-components/asset@1.12.6':
+    dependencies:
+      '@spectrum-web-components/base': 1.12.6
+
   '@spectrum-web-components/base@1.12.6':
     dependencies:
       lit: 3.3.3
+
+  '@spectrum-web-components/button-group@1.12.6':
+    dependencies:
+      '@spectrum-web-components/base': 1.12.6
+      '@spectrum-web-components/button': 1.12.6
 
   '@spectrum-web-components/button@1.12.6':
     dependencies:
@@ -3310,6 +3399,17 @@ snapshots:
       '@spectrum-web-components/progress-circle': 1.12.6
       '@spectrum-web-components/reactive-controllers': 1.12.6
       '@spectrum-web-components/shared': 1.12.6
+
+  '@spectrum-web-components/card@1.12.6':
+    dependencies:
+      '@spectrum-web-components/asset': 1.12.6
+      '@spectrum-web-components/base': 1.12.6
+      '@spectrum-web-components/checkbox': 1.12.6
+      '@spectrum-web-components/divider': 1.12.6
+      '@spectrum-web-components/icons-workflow': 1.12.6
+      '@spectrum-web-components/popover': 1.12.6
+      '@spectrum-web-components/shared': 1.12.6
+      '@spectrum-web-components/styles': 1.12.6
 
   '@spectrum-web-components/checkbox@1.12.6':
     dependencies:
@@ -3325,6 +3425,32 @@ snapshots:
   '@spectrum-web-components/close-button@1.12.6':
     dependencies:
       '@spectrum-web-components/base': 1.12.6
+
+  '@spectrum-web-components/combobox@1.12.6':
+    dependencies:
+      '@spectrum-web-components/action-button': 1.12.6
+      '@spectrum-web-components/base': 1.12.6
+      '@spectrum-web-components/icon': 1.12.6
+      '@spectrum-web-components/icons-ui': 1.12.6
+      '@spectrum-web-components/menu': 1.12.6
+      '@spectrum-web-components/overlay': 1.12.6
+      '@spectrum-web-components/picker-button': 1.12.6
+      '@spectrum-web-components/popover': 1.12.6
+      '@spectrum-web-components/progress-circle': 1.12.6
+      '@spectrum-web-components/reactive-controllers': 1.12.6
+      '@spectrum-web-components/textfield': 1.12.6
+
+  '@spectrum-web-components/dialog@1.12.6':
+    dependencies:
+      '@spectrum-web-components/alert-dialog': 1.12.6
+      '@spectrum-web-components/base': 1.12.6
+      '@spectrum-web-components/button': 1.12.6
+      '@spectrum-web-components/button-group': 1.12.6
+      '@spectrum-web-components/divider': 1.12.6
+      '@spectrum-web-components/icons-workflow': 1.12.6
+      '@spectrum-web-components/modal': 1.12.6
+      '@spectrum-web-components/shared': 1.12.6
+      '@spectrum-web-components/underlay': 1.12.6
 
   '@spectrum-web-components/divider@1.12.6':
     dependencies:
@@ -3365,6 +3491,16 @@ snapshots:
     dependencies:
       '@spectrum-web-components/base': 1.12.6
 
+  '@spectrum-web-components/illustrated-message@1.12.6':
+    dependencies:
+      '@spectrum-web-components/base': 1.12.6
+      '@spectrum-web-components/styles': 1.12.6
+
+  '@spectrum-web-components/infield-button@1.12.6':
+    dependencies:
+      '@spectrum-web-components/base': 1.12.6
+      '@spectrum-web-components/button': 1.12.6
+
   '@spectrum-web-components/menu@1.12.6':
     dependencies:
       '@lit-labs/observers': 2.0.2
@@ -3382,6 +3518,17 @@ snapshots:
     dependencies:
       '@spectrum-web-components/base': 1.12.6
 
+  '@spectrum-web-components/number-field@1.12.6':
+    dependencies:
+      '@internationalized/number': 3.6.5
+      '@spectrum-web-components/base': 1.12.6
+      '@spectrum-web-components/icon': 1.12.6
+      '@spectrum-web-components/icons-ui': 1.12.6
+      '@spectrum-web-components/infield-button': 1.12.6
+      '@spectrum-web-components/reactive-controllers': 1.12.6
+      '@spectrum-web-components/shared': 1.12.6
+      '@spectrum-web-components/textfield': 1.12.6
+
   '@spectrum-web-components/overlay@1.12.6':
     dependencies:
       '@floating-ui/dom': 1.7.4
@@ -3392,6 +3539,14 @@ snapshots:
       '@spectrum-web-components/shared': 1.12.6
       '@spectrum-web-components/theme': 1.12.6
       focus-trap: 7.6.5
+
+  '@spectrum-web-components/picker-button@1.12.6':
+    dependencies:
+      '@spectrum-web-components/base': 1.12.6
+      '@spectrum-web-components/button': 1.12.6
+      '@spectrum-web-components/icon': 1.12.6
+      '@spectrum-web-components/icons-ui': 1.12.6
+      '@spectrum-web-components/shared': 1.12.6
 
   '@spectrum-web-components/picker@1.12.6':
     dependencies:
@@ -3434,6 +3589,14 @@ snapshots:
       colorjs.io: 0.5.2
       lit: 3.3.3
 
+  '@spectrum-web-components/search@1.12.6':
+    dependencies:
+      '@spectrum-web-components/base': 1.12.6
+      '@spectrum-web-components/button': 1.12.6
+      '@spectrum-web-components/icon': 1.12.6
+      '@spectrum-web-components/icons-workflow': 1.12.6
+      '@spectrum-web-components/textfield': 1.12.6
+
   '@spectrum-web-components/shared@1.12.6':
     dependencies:
       '@lit-labs/observers': 2.0.2
@@ -3445,6 +3608,17 @@ snapshots:
       '@spectrum-web-components/base': 1.12.6
       '@spectrum-web-components/reactive-controllers': 1.12.6
       '@spectrum-web-components/shared': 1.12.6
+
+  '@spectrum-web-components/slider@1.12.6':
+    dependencies:
+      '@internationalized/number': 3.6.5
+      '@lit-labs/observers': 2.0.2
+      '@spectrum-web-components/base': 1.12.6
+      '@spectrum-web-components/field-label': 1.12.6
+      '@spectrum-web-components/number-field': 1.12.6
+      '@spectrum-web-components/reactive-controllers': 1.12.6
+      '@spectrum-web-components/shared': 1.12.6
+      '@spectrum-web-components/theme': 1.12.6
 
   '@spectrum-web-components/split-view@1.12.6':
     dependencies:

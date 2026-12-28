@@ -8,61 +8,66 @@
       "initialization_options": {
         "settings": {
           "run": "onType",
-          "fixKind": "safe_fix",
-        },
-      },
+          "fixKind": "safe_fix"
+        }
+      }
     },
     "oxfmt": {
       "initialization_options": {
         "settings": {
-          "run": "onSave",
-        },
-      },
+          "run": "onSave"
+        }
+      }
     },
     "vtsls": {
       "settings": {
+        "javascript": {
+          "preferences": {
+            "importModuleSpecifier": "non-relative"
+          }
+        },
         "typescript": {
           "preferences": {
-            "importModuleSpecifier": "non-relative",
-          },
-        },
-      },
-    },
+            "importModuleSpecifier": "non-relative"
+          }
+        }
+      }
+    }
   },
   "languages": {
     "TypeScript": {
       "format_on_save": "on",
       "colorize_brackets": true,
       "prettier": {
-        "allowed": false,
+        "allowed": false
       },
       "formatter": [
         {
           "language_server": {
-            "name": "oxfmt",
-          },
-        },
-      ],
+            "name": "oxfmt"
+          }
+        }
+      ]
     },
     "Vue.js": {
       "format_on_save": "on",
       "prettier": {
-        "allowed": false,
+        "allowed": false
       },
       "formatter": [
         {
           "language_server": {
-            "name": "oxfmt",
-          },
-        },
-      ],
+            "name": "oxfmt"
+          }
+        }
+      ]
     },
     "CSS": {
       "language_servers": [
         "tailwindcss-intellisense-css",
         "!vscode-css-language-server",
-        "...",
-      ],
-    },
-  },
+        "..."
+      ]
+    }
+  }
 }

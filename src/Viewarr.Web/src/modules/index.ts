@@ -37,7 +37,7 @@ export const modules: [AppModule, ...AppModule[]] = [
       {
         name: 'discover-tv',
         path: 'tv',
-        component: () => import('@/modules/discover/pages/PlaceholderView.vue'),
+        component: () => import('@/modules/discover/pages/discover/TvView.vue'),
       },
       {
         name: 'discover-movies',
