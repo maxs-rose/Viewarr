@@ -23,10 +23,12 @@
         <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.1"/>
         <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1"/>
         <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1"/>
+        <PackageReference Include="Microsoft.Extensions.ServiceDiscovery" Version="11.1.0"/>
         <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0"/>
         <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0"/>
         <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0"/>
         <PackageReference Include="OpenTelemetry.Instrumentation.EntityFrameworkCore" Version="1.22.0-beta.1"/>
+        <PackageReference Include="Refit.HttpClientFactory" Version="18.2.1"/>
         <PackageReference Include="Serilog.AspNetCore" Version="11.0.1"/>
         <PackageReference Include="Serilog.Sinks.Async" Version="2.2.0"/>
         <PackageReference Include="Serilog.Sinks.OpenTelemetry" Version="4.3.1"/>
@@ -37,6 +39,10 @@
         <Content Include="..\..\.dockerignore">
             <Link>.dockerignore</Link>
         </Content>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Folder Include="Modules\Discover\Endpoints\"/>
     </ItemGroup>
 
     <!-- Writes the OpenAPI spec for the frontend's API client. Skipped if the API hasn't been recompiled since. -->

@@ -1,0 +1,29 @@
+using System.Net.Http.Headers;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.Extensions.Options;
+using Refit;
+using Viewarr.Modules.Discover.Clients.Models.Tmdb;
+using Viewarr.Modules.Discover.Options;
+
+namespace Viewarr.Modules.Discover.Clients;
+
+public interface ITmdbClient
+{
+    [Get("/3/authentication")]
+    Task<IApiResponse<AuthenticationResult>> Authenticate(CancellationToken ct);
+
+    internal sealed class Auth(IOptions<DiscoverConfig> options) : DelegatingHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", options.Value.Tmdb.ApiKey);
+
+            return base.SendAsync(request, cancellationToken);
+        }
+    }
+}
+
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+[JsonSerializable(typeof(AuthenticationResult))]
+internal sealed partial class TmdbClientContext : JsonSerializerContext;
