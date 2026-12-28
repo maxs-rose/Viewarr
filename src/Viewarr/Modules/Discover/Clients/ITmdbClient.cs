@@ -22,6 +22,9 @@ public interface ITmdbClient
     [Get("/3/search/keyword")]
     Task<PaginatedResponse<Keyword>> SearchKeyword(string query, CancellationToken ct);
 
+    [Get("/3/search/tv")]
+    Task<IApiResponse<PaginatedResponse<DiscoveryTv>>> SearchTv([Query] SearchTvQuery query, CancellationToken ct);
+
     [Get("/3/discover/tv")]
     Task<IApiResponse<PaginatedResponse<DiscoveryTv>>> DiscoverTv([Query] DiscoveryTvQuery query, CancellationToken ct);
 

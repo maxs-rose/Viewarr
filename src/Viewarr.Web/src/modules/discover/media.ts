@@ -190,6 +190,7 @@ export function useMediaFilter(
 
 // A filter that is off is left undefined: the client would send null as the text "null".
 const tvParams = (
+  query: string,
   filters: Filters,
   sort: DiscoverSort,
 ): Omit<GetTvEndpointParams, 'page' | 'limit'> => {
@@ -199,6 +200,7 @@ const tvParams = (
   const { runtime, score, votes } = filters
 
   return {
+    query: query.trim() || undefined,
     sort,
     from: isDate(filters.from) ? filters.from : undefined,
     to: isDate(filters.to) ? filters.to : undefined,
@@ -223,11 +225,15 @@ const tvParams = (
 // TMDB serves no pages past this one.
 const lastTmdbPage = 500
 
-export const useDiscoverTv = (filters: Ref<Filters>, sort: Ref<DiscoverSort>) => {
-  const current = computed(() => tvParams(filters.value, sort.value))
+export const useDiscoverTv = (
+  query: Ref<string>,
+  filters: Ref<Filters>,
+  sort: Ref<DiscoverSort>,
+) => {
+  const current = computed(() => tvParams(query.value, filters.value, sort.value))
   const params = ref(current.value)
 
-  // Sliders change many times while being dragged, so wait for them to settle.
+  // Typing and dragging a slider change these many times, so wait for them to settle.
   let timer: ReturnType<typeof setTimeout> | undefined
   watch(current, (value) => {
     clearTimeout(timer)

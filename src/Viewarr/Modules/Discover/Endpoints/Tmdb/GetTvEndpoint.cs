@@ -1,14 +1,15 @@
 using FastEndpoints;
 using Microsoft.Extensions.Caching.Memory;
-using Viewarr.Contracts.Response;
+using Refit;
 using Viewarr.Modules.Discover.Clients;
+using Viewarr.Modules.Discover.Clients.Models.Tmdb;
 using Viewarr.Modules.Discover.Contracts.Requests;
-using Viewarr.Modules.Discover.Contracts.Responses;
 using Viewarr.Modules.Discover.Mappers;
+using PaginatedResponse = Viewarr.Contracts.Response.PaginatedResponse<Viewarr.Modules.Discover.Contracts.Responses.TvResponse>;
 
 namespace Viewarr.Modules.Discover.Endpoints.Tmdb;
 
-public sealed class GetTvEndpoint(IMemoryCache cache, ITmdbClient client) : Endpoint<DiscoverTvRequest, PaginatedResponse<TvResponse>>
+public sealed class GetTvEndpoint(IMemoryCache cache, ITmdbClient client) : Endpoint<DiscoverTvRequest, PaginatedResponse>
 {
     public override void Configure()
     {
@@ -16,13 +17,28 @@ public sealed class GetTvEndpoint(IMemoryCache cache, ITmdbClient client) : Endp
         Group<DiscoveryGroup>();
     }
 
-    public override async Task<PaginatedResponse<TvResponse>> ExecuteAsync(DiscoverTvRequest req, CancellationToken ct)
+    public override Task<PaginatedResponse> ExecuteAsync(DiscoverTvRequest req, CancellationToken ct)
+    {
+        if (!string.IsNullOrWhiteSpace(req.Query))
+            return Search(req, ct);
+
+        return Discover(req, ct);
+    }
+
+    private async Task<PaginatedResponse> Search(DiscoverTvRequest req, CancellationToken ct)
+    {
+        int? year = req.From is { } from && req.To is { } to && from.Year == to.Year ? from.Year : null;
+
+        return ToPage(await client.SearchTv(req.ToSearchQuery(year), ct));
+    }
+
+    private async Task<PaginatedResponse> Discover(DiscoverTvRequest req, CancellationToken ct)
     {
         var keywords = await KeywordIds(req.Keywords ?? [], ct);
         var excludeKeywords = await KeywordIds(req.ExcludeKeywords ?? [], ct);
 
         if (req.Keywords is { Length: > 0 } && keywords.Count == 0)
-            return PaginatedResponse<TvResponse>.Build([], req.Page, 0, 0, 0);
+            return PaginatedResponse.Build([], req.Page, 0, 0, 0);
 
         var query = req.ToQuery(
             AnyOf(req.Genres),
@@ -32,11 +48,14 @@ public sealed class GetTvEndpoint(IMemoryCache cache, ITmdbClient client) : Endp
             AnyOf(req.Providers),
             req.Providers is { Length: > 0 } ? req.Region.ToString() : null);
 
-        var res = await client.DiscoverTv(query, ct);
+        return ToPage(await client.DiscoverTv(query, ct));
+    }
 
+    private static PaginatedResponse ToPage(IApiResponse<PaginatedResponse<DiscoveryTv>> res)
+    {
         if (res.Content is null) throw new BadHttpRequestException("Failed to get page from TMDB");
 
-        return PaginatedResponse<TvResponse>.Build(
+        return PaginatedResponse.Build(
             res.Content.Results.ToResponses(),
             res.Content.Page,
             res.Content.Results.Count,

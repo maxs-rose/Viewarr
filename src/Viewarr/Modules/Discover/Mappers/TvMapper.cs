@@ -31,6 +31,9 @@ internal static partial class TvMapper
         string? withWatchProviders,
         string? watchRegion);
 
+    [MapperRequiredMapping(RequiredMappingStrategy.None)]
+    public static partial SearchTvQuery ToSearchQuery(this DiscoverTvRequest source, int? firstAirDateYear);
+
     private static string? ToLanguageCode(TvLanguage? language)
     {
         return language?.ToString().ToLowerInvariant();

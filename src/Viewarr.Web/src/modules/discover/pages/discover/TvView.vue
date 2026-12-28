@@ -33,7 +33,7 @@ const {
   isFetchingNextPage,
   fetchNextPage,
   refetch,
-} = useDiscoverTv(filters, sort)
+} = useDiscoverTv(query, filters, sort)
 
 const shows = computed(() => [
   ...new Map(
