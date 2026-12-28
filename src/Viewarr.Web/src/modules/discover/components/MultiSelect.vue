@@ -1,31 +1,36 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends string | number">
+import type { Option } from '@/modules/discover/media'
 import { computed, useId } from 'vue'
 
 type Props = {
   label: string
-  options: string[]
+  options: Option<T>[]
 }
 
 const { label, options } = defineProps<Props>()
-const selected = defineModel<string[]>({ required: true })
+const selected = defineModel<T[]>({ required: true })
 const id = useId()
 
 const remaining = computed(() =>
   options
-    .filter((option) => !selected.value.includes(option))
-    .map((option) => ({ value: option, itemText: option })),
+    .filter(({ value }) => !selected.value.includes(value))
+    .map(({ value, label }) => ({ value: String(value), itemText: label })),
 )
+
+const labelOf = (value: T) => options.find((option) => option.value === value)?.label ?? value
 
 // Picking an option puts its text in the field: move it to the tags and empty the field.
 const onChange = (event: Event) => {
   const combobox = event.currentTarget as HTMLElementTagNameMap['sp-combobox']
-  const picked = remaining.value.find(({ itemText }) => itemText === combobox.value)
+  const picked = options.find(
+    (option) => option.label === combobox.value && !selected.value.includes(option.value),
+  )
   if (!picked) return
   selected.value = [...selected.value, picked.value]
   combobox.value = ''
 }
 
-const remove = (option: string) => {
+const remove = (option: T) => {
   selected.value = selected.value.filter((value) => value !== option)
 }
 </script>
@@ -39,11 +44,12 @@ const remove = (option: string) => {
       autocomplete="list"
       class="w-full"
       :options.prop="remaining"
+      :disabled.prop="remaining.length === 0"
       @change="onChange"
     />
     <sp-tags v-if="selected.length" :aria-label="`Selected: ${label}`">
       <sp-tag v-for="option in selected" :key="option" deletable @delete.prevent="remove(option)">
-        {{ option }}
+        {{ labelOf(option) }}
       </sp-tag>
     </sp-tags>
   </div>

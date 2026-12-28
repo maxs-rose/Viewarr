@@ -1,23 +1,33 @@
 <script setup lang="ts">
+import type { DiscoverSort, Genre, TvStatus } from '@/lib/clients/Api'
 import MediaFilters from '@/modules/discover/components/MediaFilters.vue'
 import MediaSearch from '@/modules/discover/components/MediaSearch.vue'
-import { sortOptions, type FilterConfig, type Filters, type Sort } from '@/modules/discover/media'
+import {
+  useDiscoverSorts,
+  type FilterConfig,
+  type Filters,
+  type Option,
+} from '@/modules/discover/media'
 import { ref, useId } from 'vue'
 
 type Props = {
   searchLabel: string
   config: FilterConfig
+  genres: Genre[]
+  statuses: Option<TvStatus>[]
   keywords: string[]
   activeFilters: { label: string; reset: Partial<Filters> }[]
   count: number
 }
 
-const { searchLabel, config, keywords, activeFilters, count } = defineProps<Props>()
+const { searchLabel, config, genres, statuses, keywords, activeFilters, count } =
+  defineProps<Props>()
 const emit = defineEmits<{ clear: [] }>()
 const query = defineModel<string>('query', { required: true })
 const filters = defineModel<Filters>('filters', { required: true })
-const sort = defineModel<Sort>('sort', { required: true })
+const sort = defineModel<DiscoverSort>('sort', { required: true })
 
+const { options: sortOptions } = useDiscoverSorts()
 const sortId = useId()
 const open = ref(false)
 
@@ -39,7 +49,9 @@ const remove = (reset: Partial<Filters>) => {
           :id="sortId"
           label="Sort by"
           :value="sort"
-          @change="(event: Event) => (sort = (event.target as HTMLInputElement).value as Sort)"
+          @change="
+            (event: Event) => (sort = (event.target as HTMLInputElement).value as DiscoverSort)
+          "
         >
           <sp-menu-item v-for="option in sortOptions" :key="option.value" :value="option.value">
             {{ option.label }}
@@ -79,6 +91,8 @@ const remove = (reset: Partial<Filters>) => {
     <MediaFilters
       v-model="filters"
       :config="config"
+      :genres="genres"
+      :statuses="statuses"
       :keywords="keywords"
       :active-count="activeFilters.length"
       @clear="emit('clear')"

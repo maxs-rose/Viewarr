@@ -1,13 +1,15 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends string | number">
+import type { Option } from '@/modules/discover/media'
+
 type Props = {
   label: string
-  options: string[]
+  options: Option<T>[]
 }
 
 const { label, options } = defineProps<Props>()
-const selected = defineModel<string[]>({ required: true })
+const selected = defineModel<T[]>({ required: true })
 
-const toggle = (option: string) => {
+const toggle = (option: T) => {
   selected.value = selected.value.includes(option)
     ? selected.value.filter((value) => value !== option)
     : [...selected.value, option]
@@ -17,15 +19,15 @@ const toggle = (option: string) => {
 <template>
   <div role="group" :aria-label="label" class="flex flex-wrap gap-2">
     <sp-button
-      v-for="option in options"
-      :key="option"
+      v-for="{ value, label: text } in options"
+      :key="value"
       size="s"
-      :variant="selected.includes(option) ? 'primary' : 'secondary'"
-      :treatment="selected.includes(option) ? 'fill' : 'outline'"
-      :aria-pressed="selected.includes(option)"
-      @click="toggle(option)"
+      :variant="selected.includes(value) ? 'primary' : 'secondary'"
+      :treatment="selected.includes(value) ? 'fill' : 'outline'"
+      :aria-pressed="selected.includes(value)"
+      @click="toggle(value)"
     >
-      {{ option }}
+      {{ text }}
     </sp-button>
   </div>
 </template>

@@ -29,6 +29,7 @@
         <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0"/>
         <PackageReference Include="OpenTelemetry.Instrumentation.EntityFrameworkCore" Version="1.22.0-beta.1"/>
         <PackageReference Include="Refit.HttpClientFactory" Version="18.2.1"/>
+        <PackageReference Include="Riok.Mapperly" Version="4.3.1"/>
         <PackageReference Include="Serilog.AspNetCore" Version="11.0.1"/>
         <PackageReference Include="Serilog.Sinks.Async" Version="2.2.0"/>
         <PackageReference Include="Serilog.Sinks.OpenTelemetry" Version="4.3.1"/>
@@ -42,7 +43,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Folder Include="Modules\Discover\Endpoints\"/>
+        <Folder Include="Modules\Discover\Mappers\"/>
     </ItemGroup>
 
     <!-- Writes the OpenAPI spec for the frontend's API client. Skipped if the API hasn't been recompiled since. -->

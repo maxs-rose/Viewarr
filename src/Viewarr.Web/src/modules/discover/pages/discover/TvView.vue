@@ -1,72 +1,48 @@
 <script setup lang="ts">
+import { GenreType } from '@/lib/clients/Api'
 import ContentGrid from '@/modules/discover/components/ContentGrid.vue'
 import GridContent from '@/modules/discover/components/GridContent.vue'
 import MediaToolbar from '@/modules/discover/components/MediaToolbar.vue'
+import ScrollTrigger from '@/modules/discover/components/ScrollTrigger.vue'
 import {
-  languages,
-  providersByRegion,
+  keywords,
   tvFilterConfig,
+  useDiscoverTv,
+  useGenres,
   useMediaFilter,
+  useTvStatuses,
 } from '@/modules/discover/media'
+import { computed } from 'vue'
 
-const words = [
-  'Shadow',
-  'River',
-  'Midnight',
-  'Harbor',
-  'Crown',
-  'Echo',
-  'Frontier',
-  'Garden',
-  'Signal',
-  'Winter',
-  'Iron',
-  'Paper',
-  'Lantern',
-  'Orchard',
-  'Station',
-  'Kingdom',
-  'Detective',
-  'Voyage',
-  'of',
-  'the',
-  'and',
-  'Last',
-  'Silent',
-  'Electric',
-  'Forgotten',
-  'Extraordinary',
-]
-const keywordPool = ['anime', 'based on a book', 'heist', 'small town', 'superhero', 'time travel']
+const posterBase = 'https://image.tmdb.org/t/p/w300_and_h450_face/'
+const posterUrl = (path?: string | null) =>
+  path ? posterBase + path.replace(/^\//, '') : undefined
 
-const randomInt = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1))
-const pick = <T>(values: readonly T[]) => values[randomInt(0, values.length - 1)]!
-const some = <T>(values: readonly T[]) => [...new Set([pick(values), pick(values)])]
-const twoDigits = (value: number) => String(value).padStart(2, '0')
+const { data: genreData } = useGenres(GenreType.Tv)
+const genres = computed(() => genreData.value ?? [])
+const { options: statuses } = useTvStatuses()
 
-const randomTitle = () => Array.from({ length: randomInt(1, 8) }, () => pick(words)).join(' ')
-const randomDate = () =>
-  `${randomInt(1960, 2026)}-${twoDigits(randomInt(1, 12))}-${twoDigits(randomInt(1, 28))}`
+const { query, filters, sort, activeFilters, clear } = useMediaFilter(genres, statuses)
 
-// Test data until shows come from the API.
-const shows = Array.from({ length: 120 }, (_, id) => ({
-  id,
-  title: randomTitle(),
-  date: randomDate(),
-  genres: some(tvFilterConfig.genres),
-  status: pick(tvFilterConfig.statuses),
-  keywords: some(keywordPool),
-  language: pick(languages).value,
-  rating: pick(tvFilterConfig.ratings),
-  runtime: randomInt(10, 90),
-  score: randomInt(10, 100) / 10,
-  votes: randomInt(0, 1500),
-  providers: Object.fromEntries(
-    Object.entries(providersByRegion).map(([region, names]) => [region, some(names)]),
-  ),
-}))
+const {
+  data,
+  isPending,
+  isError,
+  isPlaceholderData,
+  hasNextPage,
+  isFetchingNextPage,
+  fetchNextPage,
+  refetch,
+} = useDiscoverTv(filters, sort)
 
-const { query, filters, sort, keywords, results, activeFilters, clear } = useMediaFilter(shows)
+const shows = computed(() => [
+  ...new Map(
+    data.value?.pages.flatMap((page) => page.data).map((show) => [show.id, show]),
+  ).values(),
+])
+const total = computed(() => data.value?.pages[0]?.pagination.total ?? 0)
+
+const retry = () => (hasNextPage.value ? fetchNextPage() : refetch())
 </script>
 
 <template>
@@ -76,25 +52,36 @@ const { query, filters, sort, keywords, results, activeFilters, clear } = useMed
     v-model:sort="sort"
     search-label="Search TV shows"
     :config="tvFilterConfig"
+    :genres="genres"
+    :statuses="statuses"
     :keywords="keywords"
     :active-filters="activeFilters"
-    :count="results.length"
+    :count="total"
     @clear="clear"
   />
 
-  <ContentGrid v-if="results.length">
+  <ContentGrid v-if="shows.length">
     <GridContent
-      v-for="show in results"
+      v-for="show in shows"
       :key="show.id"
       :id="show.id"
-      coverImage="https://picsum.photos/300/450"
-      :title="show.title"
-      :year="show.date.slice(0, 4)"
+      :cover-image="posterUrl(show.posterPath)"
+      :title="show.name"
+      :year="show.firstAirDate?.slice(0, 4) ?? ''"
       @click="() => console.log('clicked', show.id)"
     />
   </ContentGrid>
-  <sp-illustrated-message v-else>
+  <sp-illustrated-message v-else-if="!isPending && !isError">
     <h2 slot="heading">No matching TV shows</h2>
-    <span slot="description">Try a different search or clear the filters.</span>
+    <span slot="description">Try different filters or clear them.</span>
   </sp-illustrated-message>
+
+  <div v-if="isPending || isFetchingNextPage" class="flex justify-center p-6">
+    <sp-progress-circle indeterminate label="Loading TV shows" />
+  </div>
+  <div v-else-if="isError" role="alert" class="flex items-center justify-center gap-3 p-6">
+    <p>Could not load TV shows.</p>
+    <sp-button size="s" variant="secondary" @click="retry">Try again</sp-button>
+  </div>
+  <ScrollTrigger v-else-if="hasNextPage && !isPlaceholderData" @reach="fetchNextPage()" />
 </template>

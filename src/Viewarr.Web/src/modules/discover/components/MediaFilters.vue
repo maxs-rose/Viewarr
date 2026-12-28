@@ -1,27 +1,38 @@
 <script setup lang="ts">
+import type { Genre, TvLanguage, TvStatus, WatchRegion } from '@/lib/clients/Api'
 import MultiSelect from '@/modules/discover/components/MultiSelect.vue'
 import RangeFilter from '@/modules/discover/components/RangeFilter.vue'
 import ToggleGroup from '@/modules/discover/components/ToggleGroup.vue'
 import {
   isDate,
-  languages,
   providersByRegion,
   ranges,
-  regions,
   type FilterConfig,
   type Filters,
+  type Option,
+  useStreamingServices,
+  useTvLanguages,
+  useTvRatings,
+  useWatchRegions,
 } from '@/modules/discover/media'
 import { computed, useId } from 'vue'
 
 type Props = {
   config: FilterConfig
+  genres: Genre[]
+  statuses: Option<TvStatus>[]
   keywords: string[]
   activeCount: number
 }
 
-const { config, keywords, activeCount } = defineProps<Props>()
+const { config, genres, statuses, keywords, activeCount } = defineProps<Props>()
 const emit = defineEmits<{ clear: [] }>()
 const filters = defineModel<Filters>({ required: true })
+
+const { options: languages } = useTvLanguages()
+const { options: ratings } = useTvRatings()
+const { options: regions } = useWatchRegions()
+const { values: serviceNames } = useStreamingServices()
 
 const id = useId()
 const dates = [
@@ -29,13 +40,19 @@ const dates = [
   { key: 'to', label: 'To' },
 ] as const
 
+const genreOptions = computed(() => genres.map(({ id, name }) => ({ value: id, label: name })))
+const keywordOptions = computed(() => keywords.map((word) => ({ value: word, label: word })))
+
 const valueOf = (event: Event) => (event.target as HTMLInputElement).value
 
-const providers = computed(() => providersByRegion[filters.value.region] ?? [])
+const providers = computed(() => providersByRegion[filters.value.region])
+const providerOptions = computed(() =>
+  providers.value.map((id) => ({ value: id, label: serviceNames[id] ?? String(id) })),
+)
 
 const selectRegion = (event: Event) => {
-  filters.value.region = valueOf(event)
-  filters.value.providers = filters.value.providers.filter((name) => providers.value.includes(name))
+  filters.value.region = valueOf(event) as WatchRegion
+  filters.value.providers = filters.value.providers.filter((id) => providers.value.includes(id))
 }
 </script>
 
@@ -71,13 +88,13 @@ const selectRegion = (event: Event) => {
           </div>
         </fieldset>
 
-        <MultiSelect v-model="filters.genres" label="Genres" :options="config.genres" />
-        <MultiSelect v-model="filters.status" label="Status" :options="config.statuses" />
-        <MultiSelect v-model="filters.keywords" label="Keywords" :options="keywords" />
+        <MultiSelect v-model="filters.genres" label="Genres" :options="genreOptions" />
+        <MultiSelect v-model="filters.status" label="Status" :options="statuses" />
+        <MultiSelect v-model="filters.keywords" label="Keywords" :options="keywordOptions" />
         <MultiSelect
           v-model="filters.excludeKeywords"
           label="Exclude Keywords"
-          :options="keywords"
+          :options="keywordOptions"
         />
 
         <div class="flex flex-col gap-1">
@@ -87,9 +104,9 @@ const selectRegion = (event: Event) => {
             label="Original Language"
             class="w-full"
             :value="filters.language"
-            @change="(event: Event) => (filters.language = valueOf(event))"
+            @change="(event: Event) => (filters.language = valueOf(event) as TvLanguage | 'all')"
           >
-            <sp-menu-item value="all">Default (All Languages)</sp-menu-item>
+            <sp-menu-item value="all">All Languages</sp-menu-item>
             <sp-menu-item
               v-for="language in languages"
               :key="language.value"
@@ -102,7 +119,7 @@ const selectRegion = (event: Event) => {
 
         <div>
           <h3 class="mb-2 font-bold">Content Rating</h3>
-          <ToggleGroup v-model="filters.ratings" label="Content Rating" :options="config.ratings" />
+          <ToggleGroup v-model="filters.ratings" label="Content Rating" :options="ratings" />
         </div>
 
         <RangeFilter
@@ -139,7 +156,7 @@ const selectRegion = (event: Event) => {
           <ToggleGroup
             v-model="filters.providers"
             label="Streaming Services"
-            :options="providers"
+            :options="providerOptions"
           />
         </div>
       </div>

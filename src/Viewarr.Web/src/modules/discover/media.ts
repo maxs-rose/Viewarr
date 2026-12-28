@@ -1,76 +1,66 @@
-import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue'
+import {
+  DiscoverSort,
+  TvLanguage,
+  TvRating,
+  TvStatus,
+  WatchRegion,
+  type Genre,
+  type GenreType,
+  type GetTvEndpointParams,
+} from '@/lib/clients/Api'
+import { useApi } from '@/lib/useApi'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/vue-query'
+import { computed, onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue'
 
-export interface MediaItem {
-  id: number
-  title: string
-  date: string
-  genres: string[]
-  status: string
-  keywords: string[]
-  language: string
-  rating: string
-  runtime: number
-  score: number
-  votes: number
-  providers: Record<string, string[]>
+export interface Option<T> {
+  value: T
+  label: string
 }
 
 export interface FilterConfig {
   dateLabel: string
-  genres: string[]
-  statuses: string[]
-  ratings: string[]
 }
 
 export const tvFilterConfig: FilterConfig = {
   dateLabel: 'First Air Date',
-  genres: [
-    'Action & Adventure',
-    'Animation',
-    'Comedy',
-    'Crime',
-    'Documentary',
-    'Drama',
-    'Family',
-    'Kids',
-    'Mystery',
-    'News',
-    'Reality',
-    'Sci-Fi & Fantasy',
-    'Soap',
-    'Talk',
-    'War & Politics',
-    'Western',
-  ],
-  statuses: ['Returning Series', 'Planned', 'In Production', 'Ended', 'Canceled', 'Pilot'],
-  ratings: ['NR', 'TV-Y', 'TV-Y7', 'TV-G', 'TV-PG', 'TV-14', 'TV-MA'],
 }
 
-export const languages = [
-  { value: 'en', label: 'English' },
-  { value: 'es', label: 'Spanish' },
-  { value: 'fr', label: 'French' },
-  { value: 'de', label: 'German' },
-  { value: 'ja', label: 'Japanese' },
-  { value: 'ko', label: 'Korean' },
-]
+/** TMDB's watch provider ids. Prime Video has a different one depending on the region. */
+export const StreamingService = {
+  Netflix: 8,
+  PrimeVideo: 9,
+  PrimeVideoInternational: 119,
+  AppleTv: 350,
+  DisneyPlus: 337,
+  Crunchyroll: 283,
+  Hulu: 15,
+  HboMax: 1899,
+  FuboTv: 257,
+} as const
 
-export const regions = [
-  { value: 'US', label: 'United States' },
-  { value: 'CA', label: 'Canada' },
-  { value: 'GB', label: 'United Kingdom' },
-  { value: 'AU', label: 'Australia' },
-]
+const { Netflix, PrimeVideo, PrimeVideoInternational, AppleTv, DisneyPlus, Crunchyroll } =
+  StreamingService
+const { Hulu, HboMax, FuboTv } = StreamingService
 
-const worldwide = ['Netflix', 'Prime Video', 'Apple TV', 'Disney+', 'Crunchyroll']
+const worldwide = [Netflix, AppleTv, DisneyPlus, Crunchyroll]
 
 /** The streaming services offered in each region. */
-export const providersByRegion: Record<string, string[]> = {
-  US: [...worldwide, 'Hulu', 'HBO Max', 'Fubo TV'],
-  CA: [...worldwide, 'Fubo TV'],
-  GB: [...worldwide, 'HBO Max'],
-  AU: [...worldwide, 'HBO Max'],
+export const providersByRegion: Record<WatchRegion, number[]> = {
+  US: [...worldwide, PrimeVideo, Hulu, HboMax, FuboTv],
+  CA: [...worldwide, PrimeVideoInternational, FuboTv],
+  GB: [...worldwide, PrimeVideo, HboMax],
+  AU: [...worldwide, PrimeVideoInternational, HboMax],
 }
+
+// There is no endpoint that lists keywords yet, so these are the ones offered.
+export const keywords = [
+  'anime',
+  'based on novel or book',
+  'heist',
+  'small town',
+  'superhero',
+  'time travel',
+]
 
 export const ranges = {
   runtime: { min: 0, max: 400, step: 10 },
@@ -85,17 +75,17 @@ const fullRange = ({ min, max }: { min: number; max: number }): Range => [min, m
 const defaultFilters = () => ({
   from: '',
   to: '',
-  genres: [] as string[],
-  status: [] as string[],
+  genres: [] as number[],
+  status: [] as TvStatus[],
   keywords: [] as string[],
   excludeKeywords: [] as string[],
-  language: 'all',
-  ratings: [] as string[],
+  language: TvLanguage.En as TvLanguage | 'all',
+  ratings: [] as TvRating[],
   runtime: fullRange(ranges.runtime),
   score: fullRange(ranges.score),
   votes: fullRange(ranges.votes),
-  region: 'US',
-  providers: [] as string[],
+  region: WatchRegion.US as WatchRegion,
+  providers: [] as number[],
 })
 
 export type Filters = ReturnType<typeof defaultFilters>
@@ -107,49 +97,19 @@ export const isDate = (value: string) => {
   )
 }
 
-export const sortOptions = [
-  { value: 'title-asc', label: 'Title A–Z' },
-  { value: 'title-desc', label: 'Title Z–A' },
-  { value: 'date-desc', label: 'Newest first' },
-  { value: 'date-asc', label: 'Oldest first' },
-] as const
-
-export type Sort = (typeof sortOptions)[number]['value']
-
-const compare: Record<Sort, (a: MediaItem, b: MediaItem) => number> = {
-  'title-asc': (a, b) => a.title.localeCompare(b.title),
-  'title-desc': (a, b) => b.title.localeCompare(a.title),
-  'date-desc': (a, b) => b.date.localeCompare(a.date),
-  'date-asc': (a, b) => a.date.localeCompare(b.date),
-}
-
-const anyOf = (selected: string[], values: string[]) =>
-  selected.length === 0 || selected.some((value) => values.includes(value))
-
-const within = (value: number, [min, max]: Range) => value >= min && value <= max
-
-const matches = (item: MediaItem, filters: Filters) =>
-  (!isDate(filters.from) || item.date >= filters.from) &&
-  (!isDate(filters.to) || item.date <= filters.to) &&
-  anyOf(filters.genres, item.genres) &&
-  anyOf(filters.status, [item.status]) &&
-  anyOf(filters.keywords, item.keywords) &&
-  !filters.excludeKeywords.some((keyword) => item.keywords.includes(keyword)) &&
-  (filters.language === 'all' || item.language === filters.language) &&
-  anyOf(filters.ratings, [item.rating]) &&
-  within(item.runtime, filters.runtime) &&
-  within(item.score, filters.score) &&
-  item.votes >= filters.votes[0] &&
-  (filters.votes[1] === ranges.votes.max || item.votes <= filters.votes[1]) &&
-  anyOf(filters.providers, item.providers[filters.region] ?? [])
-
 const isFullRange = (value: Range, { min, max }: { min: number; max: number }) =>
   value[0] === min && value[1] === max
 
-const activeFiltersOf = (filters: Filters) => {
+const activeFiltersOf = (filters: Filters, genres: Genre[], statuses: Option<TvStatus>[]) => {
   const list = (values: string[]) => values.join(', ')
+  const genreName = (id: number) => genres.find((genre) => genre.id === id)?.name ?? String(id)
   const range = ([min, max]: Range) => `${min}–${max}`
-  const language = languages.find(({ value }) => value === filters.language)?.label
+  const statusName = (status: TvStatus) =>
+    statuses.find(({ value }) => value === status)?.label ?? status
+  const { values: languageNames } = useTvLanguages()
+  const { values: ratingNames } = useTvRatings()
+  const { values: serviceNames } = useStreamingServices()
+  const language = filters.language === 'all' ? 'All' : languageNames[filters.language]
   const off = defaultFilters()
 
   const all: [active: boolean, label: string, reset: Partial<Filters>][] = [
@@ -158,8 +118,16 @@ const activeFiltersOf = (filters: Filters) => {
       `Dates: ${filters.from || 'any'} to ${filters.to || 'any'}`,
       { from: off.from, to: off.to },
     ],
-    [filters.genres.length > 0, `Genres: ${list(filters.genres)}`, { genres: off.genres }],
-    [filters.status.length > 0, `Status: ${list(filters.status)}`, { status: off.status }],
+    [
+      filters.genres.length > 0,
+      `Genres: ${list(filters.genres.map(genreName))}`,
+      { genres: off.genres },
+    ],
+    [
+      filters.status.length > 0,
+      `Status: ${list(filters.status.map(statusName))}`,
+      { status: off.status },
+    ],
     [
       filters.keywords.length > 0,
       `Keywords: ${list(filters.keywords)}`,
@@ -170,8 +138,12 @@ const activeFiltersOf = (filters: Filters) => {
       `Excluding: ${list(filters.excludeKeywords)}`,
       { excludeKeywords: off.excludeKeywords },
     ],
-    [filters.language !== 'all', `Language: ${language}`, { language: off.language }],
-    [filters.ratings.length > 0, `Rating: ${list(filters.ratings)}`, { ratings: off.ratings }],
+    [filters.language !== off.language, `Language: ${language}`, { language: off.language }],
+    [
+      filters.ratings.length > 0,
+      `Rating: ${list(filters.ratings.map((rating) => ratingNames[rating]))}`,
+      { ratings: off.ratings },
+    ],
     [
       !isFullRange(filters.runtime, ranges.runtime),
       `Runtime: ${range(filters.runtime)} min`,
@@ -189,36 +161,183 @@ const activeFiltersOf = (filters: Filters) => {
     ],
     [
       filters.providers.length > 0,
-      `Streaming: ${list(filters.providers)}`,
+      `Streaming: ${list(filters.providers.map((id) => serviceNames[id] ?? String(id)))}`,
       { providers: off.providers },
     ],
   ]
   return all.filter(([active]) => active).map(([, label, reset]) => ({ label, reset }))
 }
 
-export function useMediaFilter<T extends MediaItem>(items: MaybeRefOrGetter<T[]>) {
+export function useMediaFilter(
+  genres: MaybeRefOrGetter<Genre[]>,
+  statuses: MaybeRefOrGetter<Option<TvStatus>[]>,
+) {
   const query = ref('')
   const filters = ref(defaultFilters())
-  const sort = ref<Sort>('title-asc')
+  const sort = ref<DiscoverSort>(DiscoverSort.Popularity)
 
-  const keywords = computed(() =>
-    [...new Set(toValue(items).flatMap((item) => item.keywords))].sort(),
+  const activeFilters = computed(() =>
+    activeFiltersOf(filters.value, toValue(genres), toValue(statuses)),
   )
-
-  const results = computed(() => {
-    const search = query.value.trim().toLocaleLowerCase()
-    return toValue(items)
-      .filter((item) => item.title.toLocaleLowerCase().includes(search))
-      .filter((item) => matches(item, filters.value))
-      .sort(compare[sort.value])
-  })
-
-  const activeFilters = computed(() => activeFiltersOf(filters.value))
 
   const clear = () => {
     query.value = ''
     filters.value = defaultFilters()
   }
 
-  return { query, filters, sort, keywords, results, activeFilters, clear }
+  return { query, filters, sort, activeFilters, clear }
 }
+
+// A filter that is off is left undefined: the client would send null as the text "null".
+const tvParams = (
+  filters: Filters,
+  sort: DiscoverSort,
+): Omit<GetTvEndpointParams, 'page' | 'limit'> => {
+  const chosen = <T>(values: T[]) => (values.length ? [...values] : undefined)
+  const above = (value: number, min: number) => (value > min ? value : undefined)
+  const below = (value: number, max: number) => (value < max ? value : undefined)
+  const { runtime, score, votes } = filters
+
+  return {
+    sort,
+    from: isDate(filters.from) ? filters.from : undefined,
+    to: isDate(filters.to) ? filters.to : undefined,
+    genres: chosen(filters.genres),
+    status: chosen(filters.status),
+    keywords: chosen(filters.keywords),
+    excludeKeywords: chosen(filters.excludeKeywords),
+    // Leaving the language out means English to the API, so all languages is sent as empty.
+    language: filters.language === 'all' ? ('' as TvLanguage) : filters.language,
+    ratings: chosen(filters.ratings),
+    runtimeMin: above(runtime[0], ranges.runtime.min),
+    runtimeMax: below(runtime[1], ranges.runtime.max),
+    scoreMin: above(score[0], ranges.score.min),
+    scoreMax: below(score[1], ranges.score.max),
+    votesMin: above(votes[0], ranges.votes.min),
+    votesMax: below(votes[1], ranges.votes.max),
+    region: filters.region,
+    providers: chosen(filters.providers),
+  }
+}
+
+// TMDB serves no pages past this one.
+const lastTmdbPage = 500
+
+export const useDiscoverTv = (filters: Ref<Filters>, sort: Ref<DiscoverSort>) => {
+  const current = computed(() => tvParams(filters.value, sort.value))
+  const params = ref(current.value)
+
+  // Sliders change many times while being dragged, so wait for them to settle.
+  let timer: ReturnType<typeof setTimeout> | undefined
+  watch(current, (value) => {
+    clearTimeout(timer)
+    timer = setTimeout(() => (params.value = value), 300)
+  })
+  onScopeDispose(() => clearTimeout(timer))
+
+  return useInfiniteQuery({
+    queryKey: ['discovery', 'tv', params] as const,
+    initialPageParam: 1,
+    placeholderData: keepPreviousData,
+    queryFn: async ({ pageParam, signal }) => {
+      const res = await useApi().discovery.getTvEndpoint(
+        { ...params.value, page: pageParam, limit: 20 },
+        { signal },
+      )
+
+      if (!res.ok) throw new Error('Failed to fetch TV shows')
+
+      return res.data
+    },
+    getNextPageParam: ({ pagination: { page, lastPage } }) =>
+      page < Math.min(lastPage, lastTmdbPage) ? page + 1 : undefined,
+  })
+}
+
+export const useGenres = (type: GenreType) =>
+  useQuery({
+    queryKey: ['discovery', 'genres', type] as const,
+    staleTime: Infinity,
+    queryFn: async ({ queryKey, signal }) => {
+      const api = useApi()
+      const [, , type] = queryKey
+
+      const res = await api.discovery.getGenresEndpoint({ type }, { signal })
+
+      if (!res.ok) throw new Error('Failed to fetch genres')
+
+      return res.data
+    },
+  })
+
+const lookup = <T extends string>(values: Record<T, string>) => ({
+  values,
+  options: Object.entries<string>(values).map(([value, label]) => ({ value: value as T, label })),
+})
+
+export const useTvStatuses = () =>
+  lookup<TvStatus>({
+    [TvStatus.ReturningSeries]: 'Returning Series',
+    [TvStatus.Planned]: 'Planned',
+    [TvStatus.InProduction]: 'In Production',
+    [TvStatus.Ended]: 'Ended',
+    [TvStatus.Canceled]: 'Canceled',
+    [TvStatus.Pilot]: 'Pilot',
+  })
+
+export const useTvRatings = () =>
+  lookup<TvRating>({
+    [TvRating.NR]: 'NR',
+    [TvRating.TVY]: 'TV-Y',
+    [TvRating.TVY7]: 'TV-Y7',
+    [TvRating.TVG]: 'TV-G',
+    [TvRating.TVPG]: 'TV-PG',
+    [TvRating.TV14]: 'TV-14',
+    [TvRating.TVMA]: 'TV-MA',
+  })
+
+export const useTvLanguages = () =>
+  lookup<TvLanguage>({
+    [TvLanguage.En]: 'English',
+    [TvLanguage.Es]: 'Spanish',
+    [TvLanguage.Fr]: 'French',
+    [TvLanguage.De]: 'German',
+    [TvLanguage.Ja]: 'Japanese',
+    [TvLanguage.Ko]: 'Korean',
+  })
+
+export const useWatchRegions = () =>
+  lookup<WatchRegion>({
+    [WatchRegion.US]: 'United States',
+    [WatchRegion.CA]: 'Canada',
+    [WatchRegion.GB]: 'United Kingdom',
+    [WatchRegion.AU]: 'Australia',
+  })
+
+export const useStreamingServices = () => {
+  const values: Record<number, string> = {
+    [StreamingService.Netflix]: 'Netflix',
+    [StreamingService.PrimeVideo]: 'Prime Video',
+    [StreamingService.PrimeVideoInternational]: 'Prime Video',
+    [StreamingService.AppleTv]: 'Apple TV',
+    [StreamingService.DisneyPlus]: 'Disney+',
+    [StreamingService.Crunchyroll]: 'Crunchyroll',
+    [StreamingService.Hulu]: 'Hulu',
+    [StreamingService.HboMax]: 'HBO Max',
+    [StreamingService.FuboTv]: 'Fubo TV',
+  }
+
+  return {
+    values,
+    options: Object.entries(values).map(([id, label]) => ({ value: Number(id), label })),
+  }
+}
+
+export const useDiscoverSorts = () =>
+  lookup<DiscoverSort>({
+    [DiscoverSort.Popularity]: 'Most popular',
+    [DiscoverSort.TitleAsc]: 'Title A–Z',
+    [DiscoverSort.TitleDesc]: 'Title Z–A',
+    [DiscoverSort.DateDesc]: 'Newest first',
+    [DiscoverSort.DateAsc]: 'Oldest first',
+  })

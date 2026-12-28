@@ -43,6 +43,7 @@ public static class HostBuilderExtensions
         }
 
         builder.Services
+            .AddMemoryCache()
             .AddServiceDiscovery()
             .AddHostedService<DatabaseMigrationService>();
 

@@ -13,6 +13,18 @@ public interface ITmdbClient
     [Get("/3/authentication")]
     Task<IApiResponse<AuthenticationResult>> Authenticate(CancellationToken ct);
 
+    [Get("/3/genre/tv/list")]
+    Task<Genres> GenresTv(CancellationToken ct);
+
+    [Get("/3/genre/movie/list")]
+    Task<Genres> GenresMovie(CancellationToken ct);
+
+    [Get("/3/search/keyword")]
+    Task<PaginatedResponse<Keyword>> SearchKeyword(string query, CancellationToken ct);
+
+    [Get("/3/discover/tv")]
+    Task<IApiResponse<PaginatedResponse<DiscoveryTv>>> DiscoverTv([Query] DiscoveryTvQuery query, CancellationToken ct);
+
     internal sealed class Auth(IOptions<DiscoverConfig> options) : DelegatingHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -26,4 +38,7 @@ public interface ITmdbClient
 
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(AuthenticationResult))]
+[JsonSerializable(typeof(PaginatedResponse<DiscoveryTv>))]
+[JsonSerializable(typeof(Genres))]
+[JsonSerializable(typeof(PaginatedResponse<Keyword>))]
 internal sealed partial class TmdbClientContext : JsonSerializerContext;
