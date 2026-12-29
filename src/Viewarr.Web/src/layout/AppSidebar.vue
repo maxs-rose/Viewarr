@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import ThemeSwitcher from '@/layout/ThemeSwitcher.vue'
 import { modules, type AppModule } from '@/modules'
+import { useThemeStore } from '@/stores/theme'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
 const router = useRouter()
+const theme = useThemeStore()
 
 const nav = async (path: string) => {
   await router.push(path)
@@ -40,7 +42,11 @@ const buttonColors = ({ name, color }: AppModule) => {
   <aside
     class="flex w-16 shrink-0 flex-col items-center gap-2 border-r border-(--spectrum-gray-300) bg-(--spectrum-gray-50) py-3"
   >
-    <img src="/icon-192.png" alt="Viewarr" class="mb-2 size-11 shrink-0 select-none" />
+    <img
+      :src="`/logo/icon-${theme.color}.svg`"
+      alt="Viewarr"
+      class="mb-2 size-11 shrink-0 select-none"
+    />
     <nav
       aria-label="Modules"
       class="flex min-h-0 w-full flex-1 flex-col items-center gap-2 overflow-y-auto"
