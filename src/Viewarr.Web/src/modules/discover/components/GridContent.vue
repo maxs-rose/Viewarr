@@ -15,6 +15,8 @@ type Props = {
 
 const { type, posterImage, title, year } = defineProps<Props>()
 
+const emit = defineEmits<{ closed: [] }>()
+
 const element = useTemplateRef('content')
 const open = ref(false)
 
@@ -22,6 +24,7 @@ const timesClosed = ref(0)
 const onClosed = () => {
   open.value = false
   timesClosed.value++
+  emit('closed')
 }
 
 const poster = computed(() => posterUrl(posterImage))

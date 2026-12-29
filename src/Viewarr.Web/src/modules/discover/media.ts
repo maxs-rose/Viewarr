@@ -16,6 +16,7 @@ import {
   keepPreviousData,
   useInfiniteQuery,
   useMutation,
+  useQueries,
   useQuery,
   type QueryClient,
 } from '@tanstack/vue-query'
@@ -357,24 +358,45 @@ export const useDiscoverMovies = (
     sort,
   )
 
-export const useMedia = (type: MediaType, id: number, enabled: MaybeRefOrGetter<boolean>) => {
-  const query = useQuery({
-    enabled,
-    queryKey: ['media', type, 'details', id] as const,
-    queryFn: async ({ queryKey, signal }) => {
-      const api = useApi()
-      const [, type, , id] = queryKey
+const mediaQuery = (type: MediaType, id: number) => ({
+  queryKey: ['media', type, 'details', id] as const,
+  queryFn: async ({ signal }: { signal: AbortSignal }) => {
+    const res = await useApi().discovery.getDetailsEndpoint({ type, id }, { signal })
 
-      const res = await api.discovery.getDetailsEndpoint({ type, id }, { signal })
+    if (!res.ok) throw new Error('Failed to get details')
 
-      if (!res.ok) throw new Error('Failed to get details')
+    return res.data
+  },
+  staleTime: Infinity,
+})
 
-      return res.data
-    },
-    staleTime: Infinity,
+export const useMedia = (type: MediaType, id: number, enabled: MaybeRefOrGetter<boolean>) =>
+  useQuery({ ...mediaQuery(type, id), enabled })
+
+export const useWatchlistItems = () => {
+  const list = useWatchlist()
+
+  const details = useQueries({
+    queries: computed(() => (list.data.value ?? []).map(({ type, id }) => mediaQuery(type, id))),
   })
 
-  return { ...query }
+  const items = computed(() =>
+    (list.data.value ?? []).flatMap(({ type, id }, index) => {
+      const media = details.value[index]?.data
+      return media
+        ? [{ type, ...toItem(id, media.title, media.releaseDate, media.posterPath) }]
+        : []
+    }),
+  )
+
+  return {
+    items,
+    isPending: computed(() => list.isPending.value || details.value.some((x) => x.isPending)),
+    isError: computed(() => list.isError.value || details.value.some((x) => x.isError)),
+    refetch: () => list.refetch(),
+    retry: () =>
+      Promise.all([list.refetch(), ...details.value.map((x) => x.isError && x.refetch())]),
+  }
 }
 
 export const useSeason = (id: number, season: number) =>
@@ -429,6 +451,9 @@ const setInWatchlist = (
 export const useWatchlist = () =>
   useQuery({
     queryKey: ['watchlist'],
+    // Not while the page is open, so a card doesn't vanish from under its open overview.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     queryFn: async ({ signal }) => {
       const api = useApi()
       const res = await api.discovery.getWatchlistEndpoint({ signal })

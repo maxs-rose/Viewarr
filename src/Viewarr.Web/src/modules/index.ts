@@ -32,7 +32,7 @@ export const modules: [AppModule, ...AppModule[]] = [
       {
         name: 'discover-home',
         path: 'home',
-        component: () => import('@/modules/discover/pages/PlaceholderView.vue'),
+        component: () => import('@/modules/discover/pages/discover/HomeView.vue'),
       },
       {
         name: 'discover-tv',
