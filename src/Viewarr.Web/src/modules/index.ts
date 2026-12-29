@@ -50,11 +50,6 @@ export const modules: [AppModule, ...AppModule[]] = [
         component: () => import('@/modules/discover/pages/PlaceholderView.vue'),
       },
       {
-        name: 'discover-blocklist',
-        path: 'blocklist',
-        component: () => import('@/modules/discover/pages/PlaceholderView.vue'),
-      },
-      {
         name: 'discover-settings',
         path: 'settings',
         component: () => import('@/modules/discover/pages/PlaceholderView.vue'),

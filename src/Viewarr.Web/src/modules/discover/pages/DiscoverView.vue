@@ -43,12 +43,6 @@ const sections: Record<string, { label: string; items: Item[] }> = {
         color: 'text-(--spectrum-notice-visual-color)',
       },
       {
-        key: 'blocklist',
-        label: 'Blocklist',
-        icon: 'sp-icon-cancel',
-        color: 'text-(--spectrum-negative-visual-color)',
-      },
-      {
         key: 'settings',
         label: 'Settings',
         icon: 'sp-icon-settings',
