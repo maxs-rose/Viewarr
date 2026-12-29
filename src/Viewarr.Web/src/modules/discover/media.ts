@@ -6,11 +6,13 @@ import {
   TvStatus,
   WatchRegion,
   type Genre,
+  type GetMovieEndpointParams,
   type GetTvEndpointParams,
+  type Pagination,
 } from '@/lib/clients/Api'
 import { useApi } from '@/lib/useApi'
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/vue-query'
-import { computed, onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue'
+import { computed, onScopeDispose, ref, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue'
 
 export interface Option<T> {
   value: T
@@ -19,10 +21,18 @@ export interface Option<T> {
 
 export interface FilterConfig {
   dateLabel: string
+  /** The content ratings offered are TV's, so movies go without. */
+  hasRatings: boolean
 }
 
 export const tvFilterConfig: FilterConfig = {
   dateLabel: 'First Air Date',
+  hasRatings: true,
+}
+
+export const movieFilterConfig: FilterConfig = {
+  dateLabel: 'Release Date',
+  hasRatings: false,
 }
 
 /** TMDB's watch provider ids. Prime Video has a different one depending on the region. */
@@ -189,11 +199,11 @@ export function useMediaFilter(
 }
 
 // A filter that is off is left undefined: the client would send null as the text "null".
-const tvParams = (
+const movieParams = (
   query: string,
   filters: Filters,
   sort: DiscoverSort,
-): Omit<GetTvEndpointParams, 'page' | 'limit'> => {
+): Omit<GetMovieEndpointParams, 'page' | 'limit'> => {
   const chosen = <T>(values: T[]) => (values.length ? [...values] : undefined)
   const above = (value: number, min: number) => (value > min ? value : undefined)
   const below = (value: number, max: number) => (value < max ? value : undefined)
@@ -205,12 +215,10 @@ const tvParams = (
     from: isDate(filters.from) ? filters.from : undefined,
     to: isDate(filters.to) ? filters.to : undefined,
     genres: chosen(filters.genres),
-    status: chosen(filters.status),
     keywords: chosen(filters.keywords),
     excludeKeywords: chosen(filters.excludeKeywords),
     // Leaving the language out means English to the API, so all languages is sent as empty.
     language: filters.language === 'all' ? ('' as TvLanguage) : filters.language,
-    ratings: chosen(filters.ratings),
     runtimeMin: above(runtime[0], ranges.runtime.min),
     runtimeMax: below(runtime[1], ranges.runtime.max),
     scoreMin: above(score[0], ranges.score.min),
@@ -222,16 +230,49 @@ const tvParams = (
   }
 }
 
+const tvParams = (
+  query: string,
+  filters: Filters,
+  sort: DiscoverSort,
+): Omit<GetTvEndpointParams, 'page' | 'limit'> => ({
+  ...movieParams(query, filters, sort),
+  status: filters.status.length ? [...filters.status] : undefined,
+  ratings: filters.ratings.length ? [...filters.ratings] : undefined,
+})
+
 // TMDB serves no pages past this one.
 const lastTmdbPage = 500
 
-export const useDiscoverTv = (
+/** What the grid shows of a movie or TV show. */
+export interface MediaItem {
+  id: number
+  title: string
+  year: string
+  posterPath?: string | null
+}
+
+export interface MediaPage {
+  data: MediaItem[]
+  pagination: Pagination
+}
+
+const toItem = (id: number, title: string, date?: string | null, posterPath?: string | null) => ({
+  id,
+  title,
+  year: date?.slice(0, 4) ?? '',
+  posterPath,
+})
+
+const useDiscover = <P extends object>(
+  key: string,
+  toParams: (query: string, filters: Filters, sort: DiscoverSort) => P,
+  fetchPage: (params: P & { page: number; limit: number }, signal: AbortSignal) => Promise<MediaPage>,
   query: Ref<string>,
   filters: Ref<Filters>,
   sort: Ref<DiscoverSort>,
 ) => {
-  const current = computed(() => tvParams(query.value, filters.value, sort.value))
-  const params = ref(current.value)
+  const current = computed(() => toParams(query.value, filters.value, sort.value))
+  const params = shallowRef(current.value)
 
   // Typing and dragging a slider change these many times, so wait for them to settle.
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -242,23 +283,64 @@ export const useDiscoverTv = (
   onScopeDispose(() => clearTimeout(timer))
 
   return useInfiniteQuery({
-    queryKey: ['discovery', 'tv', params] as const,
+    // The key is typed loosely: Vue Query can't unwrap the type of a generic ref.
+    queryKey: ['discovery', key, params as Ref<object>] as const,
     initialPageParam: 1,
     placeholderData: keepPreviousData,
-    queryFn: async ({ pageParam, signal }) => {
-      const res = await useApi().discovery.getTvEndpoint(
-        { ...params.value, page: pageParam, limit: 20 },
-        { signal },
-      )
-
-      if (!res.ok) throw new Error('Failed to fetch TV shows')
-
-      return res.data
-    },
+    queryFn: ({ pageParam, signal }) =>
+      fetchPage({ ...params.value, page: pageParam, limit: 20 }, signal),
     getNextPageParam: ({ pagination: { page, lastPage } }) =>
       page < Math.min(lastPage, lastTmdbPage) ? page + 1 : undefined,
   })
 }
+
+export const useDiscoverTv = (
+  query: Ref<string>,
+  filters: Ref<Filters>,
+  sort: Ref<DiscoverSort>,
+) =>
+  useDiscover(
+    'tv',
+    tvParams,
+    async (params, signal) => {
+      const res = await useApi().discovery.getTvEndpoint(params, { signal })
+
+      if (!res.ok) throw new Error('Failed to fetch TV shows')
+
+      const { data, pagination } = res.data
+      return {
+        data: data.map((x) => toItem(x.id, x.name, x.firstAirDate, x.posterPath)),
+        pagination,
+      }
+    },
+    query,
+    filters,
+    sort,
+  )
+
+export const useDiscoverMovies = (
+  query: Ref<string>,
+  filters: Ref<Filters>,
+  sort: Ref<DiscoverSort>,
+) =>
+  useDiscover(
+    'movies',
+    movieParams,
+    async (params, signal) => {
+      const res = await useApi().discovery.getMovieEndpoint(params, { signal })
+
+      if (!res.ok) throw new Error('Failed to fetch movies')
+
+      const { data, pagination } = res.data
+      return {
+        data: data.map((x) => toItem(x.id, x.title, x.releaseDate, x.posterPath)),
+        pagination,
+      }
+    },
+    query,
+    filters,
+    sort,
+  )
 
 export const useMedia = (type: MediaType, id: number, enabled: MaybeRefOrGetter<boolean>) => {
   const query = useQuery({

@@ -89,7 +89,12 @@ const selectRegion = (event: Event) => {
         </fieldset>
 
         <MultiSelect v-model="filters.genres" label="Genres" :options="genreOptions" />
-        <MultiSelect v-model="filters.status" label="Status" :options="statuses" />
+        <MultiSelect
+          v-if="statuses.length"
+          v-model="filters.status"
+          label="Status"
+          :options="statuses"
+        />
         <MultiSelect v-model="filters.keywords" label="Keywords" :options="keywordOptions" />
         <MultiSelect
           v-model="filters.excludeKeywords"
@@ -117,7 +122,7 @@ const selectRegion = (event: Event) => {
           </sp-picker>
         </div>
 
-        <div>
+        <div v-if="config.hasRatings">
           <h3 class="mb-2 font-bold">Content Rating</h3>
           <ToggleGroup v-model="filters.ratings" label="Content Rating" :options="ratings" />
         </div>

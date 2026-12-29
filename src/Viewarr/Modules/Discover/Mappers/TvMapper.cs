@@ -6,6 +6,7 @@ using Viewarr.Modules.Discover.Contracts.Responses;
 namespace Viewarr.Modules.Discover.Mappers;
 
 [Mapper(EnumMappingStrategy = EnumMappingStrategy.ByName)]
+[UseStaticMapper(typeof(LanguageMapper))]
 internal static partial class TvMapper
 {
     public static partial TvResponse ToResponse(this DiscoveryTv source);
@@ -33,9 +34,4 @@ internal static partial class TvMapper
 
     [MapperRequiredMapping(RequiredMappingStrategy.None)]
     public static partial SearchTvQuery ToSearchQuery(this DiscoverTvRequest source, int? firstAirDateYear);
-
-    private static string? ToLanguageCode(TvLanguage? language)
-    {
-        return language?.ToString().ToLowerInvariant();
-    }
 }

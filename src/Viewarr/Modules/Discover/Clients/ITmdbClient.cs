@@ -31,6 +31,12 @@ public interface ITmdbClient
     [Get("/3/search/keyword")]
     Task<PaginatedResponse<Keyword>> SearchKeyword(string query, CancellationToken ct);
 
+    [Get("/3/search/movie")]
+    Task<IApiResponse<PaginatedResponse<DiscoveryMovie>>> SearchMovie([Query] SearchMovieQuery query, CancellationToken ct);
+
+    [Get("/3/discover/movie")]
+    Task<IApiResponse<PaginatedResponse<DiscoveryMovie>>> DiscoverMovie([Query] DiscoveryMovieQuery query, CancellationToken ct);
+
     [Get("/3/search/tv")]
     Task<IApiResponse<PaginatedResponse<DiscoveryTv>>> SearchTv([Query] SearchTvQuery query, CancellationToken ct);
 
@@ -51,6 +57,7 @@ public interface ITmdbClient
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(AuthenticationResult))]
 [JsonSerializable(typeof(PaginatedResponse<DiscoveryTv>))]
+[JsonSerializable(typeof(PaginatedResponse<DiscoveryMovie>))]
 [JsonSerializable(typeof(Genres))]
 [JsonSerializable(typeof(TvDetails))]
 [JsonSerializable(typeof(TvSeasonDetails))]

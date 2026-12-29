@@ -42,7 +42,7 @@ export const modules: [AppModule, ...AppModule[]] = [
       {
         name: 'discover-movies',
         path: 'movies',
-        component: () => import('@/modules/discover/pages/PlaceholderView.vue'),
+        component: () => import('@/modules/discover/pages/discover/MoviesView.vue'),
       },
       {
         name: 'discover-requests',
