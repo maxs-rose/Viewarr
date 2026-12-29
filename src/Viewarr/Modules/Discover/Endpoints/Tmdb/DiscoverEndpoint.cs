@@ -1,20 +1,20 @@
 using FastEndpoints;
 using Microsoft.Extensions.Caching.Memory;
 using Refit;
+using Viewarr.Contracts.Response;
 using Viewarr.Modules.Discover.Clients;
-using Viewarr.Modules.Discover.Clients.Models.Tmdb;
 using Viewarr.Modules.Discover.Contracts.Requests;
 
 namespace Viewarr.Modules.Discover.Endpoints.Tmdb;
 
 /// <summary>Searches TMDB when there is a query, and otherwise discovers with the filters.</summary>
 public abstract class DiscoverEndpoint<TRequest, TResult, TResponse>(IMemoryCache cache, ITmdbClient client)
-    : Endpoint<TRequest, Viewarr.Contracts.Response.PaginatedResponse<TResponse>>
+    : Endpoint<TRequest, PaginatedResponse<TResponse>>
     where TRequest : DiscoverRequest
 {
     protected ITmdbClient Client => client;
 
-    public override Task<Viewarr.Contracts.Response.PaginatedResponse<TResponse>> ExecuteAsync(TRequest req, CancellationToken ct)
+    public override Task<PaginatedResponse<TResponse>> ExecuteAsync(TRequest req, CancellationToken ct)
     {
         if (!string.IsNullOrWhiteSpace(req.Query))
             return Search(req, ct);
@@ -22,9 +22,9 @@ public abstract class DiscoverEndpoint<TRequest, TResult, TResponse>(IMemoryCach
         return Discover(req, ct);
     }
 
-    protected abstract Task<Viewarr.Contracts.Response.PaginatedResponse<TResponse>> Search(TRequest req, CancellationToken ct);
+    protected abstract Task<PaginatedResponse<TResponse>> Search(TRequest req, CancellationToken ct);
 
-    protected abstract Task<Viewarr.Contracts.Response.PaginatedResponse<TResponse>> Discover(TRequest req, CancellationToken ct);
+    protected abstract Task<PaginatedResponse<TResponse>> Discover(TRequest req, CancellationToken ct);
 
     protected abstract List<TResponse> ToResponses(List<TResult> results);
 
@@ -34,18 +34,18 @@ public abstract class DiscoverEndpoint<TRequest, TResult, TResponse>(IMemoryCach
         return req.From is { } from && req.To is { } to && from.Year == to.Year ? from.Year : null;
     }
 
-    protected async Task<Viewarr.Contracts.Response.PaginatedResponse<TResponse>> CachedPage(
+    protected async Task<PaginatedResponse<TResponse>> CachedPage(
         object query,
-        Func<Task<IApiResponse<PaginatedResponse<TResult>>>> load)
+        Func<Task<IApiResponse<Clients.Models.Tmdb.PaginatedResponse<TResult>>>> load)
     {
-        if (cache.TryGetValue(query, out Viewarr.Contracts.Response.PaginatedResponse<TResponse>? cached) && cached is not null)
+        if (cache.TryGetValue(query, out PaginatedResponse<TResponse>? cached) && cached is not null)
             return cached;
 
         var res = await load();
 
         if (res.Content is null) throw new BadHttpRequestException("Failed to get page from TMDB");
 
-        var page = Viewarr.Contracts.Response.PaginatedResponse<TResponse>.Build(
+        var page = PaginatedResponse<TResponse>.Build(
             ToResponses(res.Content.Results),
             res.Content.Page,
             res.Content.Results.Count,

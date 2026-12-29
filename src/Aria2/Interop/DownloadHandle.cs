@@ -8,21 +8,36 @@ namespace Aria2.Interop;
 /// </summary>
 internal readonly unsafe ref struct DownloadHandle(nint handle, nint session, ulong gid) : IDisposable
 {
-    public static DownloadHandle Open(nint session, ulong gid) => new(NativeMethods.GetDownloadHandle(session, gid), session, gid);
+    public static DownloadHandle Open(nint session, ulong gid)
+    {
+        return new DownloadHandle(NativeMethods.GetDownloadHandle(session, gid), session, gid);
+    }
 
     public bool IsValid => handle != 0;
 
-    public DownloadProgress GetProgress() => new(
-        CompletedLength: NativeMethods.DownloadHandleGetCompletedLength(handle),
-        TotalLength: NativeMethods.DownloadHandleGetTotalLength(handle),
-        DownloadSpeedBytesPerSec: NativeMethods.DownloadHandleGetDownloadSpeed(handle),
-        Connections: NativeMethods.DownloadHandleGetConnections(handle));
+    public DownloadProgress GetProgress()
+    {
+        return new DownloadProgress(
+            NativeMethods.DownloadHandleGetCompletedLength(handle),
+            NativeMethods.DownloadHandleGetTotalLength(handle),
+            NativeMethods.DownloadHandleGetDownloadSpeed(handle),
+            NativeMethods.DownloadHandleGetConnections(handle));
+    }
 
-    public DownloadStatus GetStatus() => (DownloadStatus)NativeMethods.DownloadHandleGetStatus(handle);
+    public DownloadStatus GetStatus()
+    {
+        return (DownloadStatus)NativeMethods.DownloadHandleGetStatus(handle);
+    }
 
-    public NativeErrorCode GetErrorCode() => (NativeErrorCode)NativeMethods.DownloadHandleGetErrorCode(handle);
+    public NativeErrorCode GetErrorCode()
+    {
+        return (NativeErrorCode)NativeMethods.DownloadHandleGetErrorCode(handle);
+    }
 
-    public string GetDirectory() => NativeMethods.DownloadHandleGetDir(handle) ?? "";
+    public string GetDirectory()
+    {
+        return NativeMethods.DownloadHandleGetDir(handle) ?? "";
+    }
 
     public DownloadInfo GetInfo(Guid id)
     {
@@ -113,12 +128,17 @@ internal readonly unsafe ref struct DownloadHandle(nint handle, nint session, ul
     }
 
     // The date comes from the torrent, so it can be anything.
-    private static DateTimeOffset? ToDate(long unixSeconds) =>
-        unixSeconds > 0 && unixSeconds <= DateTimeOffset.MaxValue.ToUnixTimeSeconds()
+    private static DateTimeOffset? ToDate(long unixSeconds)
+    {
+        return unixSeconds > 0 && unixSeconds <= DateTimeOffset.MaxValue.ToUnixTimeSeconds()
             ? DateTimeOffset.FromUnixTimeSeconds(unixSeconds)
             : null;
+    }
 
-    private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
+    private static string? NullIfEmpty(string? value)
+    {
+        return string.IsNullOrEmpty(value) ? null : value;
+    }
 
     /// <summary>The paths of the files in the download, except those aria2 has not named yet.</summary>
     public string[] GetFilePaths()

@@ -10,7 +10,13 @@ namespace Aria2.Interop;
 [CustomMarshaller(typeof(string), MarshalMode.ManagedToUnmanagedOut, typeof(NativeStringMarshaller))]
 internal static unsafe class NativeStringMarshaller
 {
-    public static string? ConvertToManaged(byte* unmanaged) => Utf8StringMarshaller.ConvertToManaged(unmanaged);
+    public static string? ConvertToManaged(byte* unmanaged)
+    {
+        return Utf8StringMarshaller.ConvertToManaged(unmanaged);
+    }
 
-    public static void Free(byte* unmanaged) => NativeMethods.FreeString((nint)unmanaged);
+    public static void Free(byte* unmanaged)
+    {
+        NativeMethods.FreeString((nint)unmanaged);
+    }
 }

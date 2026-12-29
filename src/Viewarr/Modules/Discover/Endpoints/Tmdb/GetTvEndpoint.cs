@@ -1,4 +1,3 @@
-using FastEndpoints;
 using Microsoft.Extensions.Caching.Memory;
 using Viewarr.Modules.Discover.Clients;
 using Viewarr.Modules.Discover.Clients.Models.Tmdb;
@@ -18,7 +17,10 @@ public sealed class GetTvEndpoint(IMemoryCache cache, ITmdbClient client)
         Group<DiscoveryGroup>();
     }
 
-    protected override List<TvResponse> ToResponses(List<DiscoveryTv> results) => results.ToResponses();
+    protected override List<TvResponse> ToResponses(List<DiscoveryTv> results)
+    {
+        return results.ToResponses();
+    }
 
     protected override async Task<PaginatedResponse> Search(DiscoverTvRequest req, CancellationToken ct)
     {
