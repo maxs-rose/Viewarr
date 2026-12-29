@@ -1,6 +1,8 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Viewarr.Modules.Discover.Persistance.Models;
+using Viewarr.Modules.Discover.Services;
 using Viewarr.Persistance.Models;
 
 namespace Viewarr.Persistance;
@@ -21,11 +23,13 @@ internal sealed class SqlServerViewarrDbContext(DbContextOptions<SqlServerViewar
 
 internal sealed class PostgresViewarrDbContext(DbContextOptions<PostgresViewarrDbContext> options) : ViewarrDbContext(options);
 
-public abstract class ViewarrDbContext(DbContextOptions options) : DbContext(options)
+public abstract class ViewarrDbContext(DbContextOptions options) : DbContext(options), IDiscoverDbContext
 {
     public const string Schema = "viewarr";
 
     public DbSet<JobRecord> Jobs { get; set; } = default!;
+
+    public DbSet<Watchlist> Watchlists { get; set; } = default!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

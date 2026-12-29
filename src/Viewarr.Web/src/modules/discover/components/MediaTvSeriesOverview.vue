@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { MediaDetailsMediaDetailsTv } from '@/lib/clients/Api'
+import { MediaType, type MediaDetailsMediaDetailsTv, type SeasonResponse } from '@/lib/clients/Api'
 import MediaSeasonEpisodes from '@/modules/discover/components/MediaSeasonEpisodes.vue'
+import { useAddToWatchlist, useRemoveFromWatchlist } from '@/modules/discover/media'
 import { reactive } from 'vue'
 
 type Props = {
@@ -10,6 +11,20 @@ type Props = {
 const { details } = defineProps<Props>()
 
 const opened = reactive(new Set<number>())
+
+const { mutate: addToWatchlist } = useAddToWatchlist()
+const { mutate: removeFromWatchlist } = useRemoveFromWatchlist()
+
+const watchlistText = (season: SeasonResponse) =>
+  season.inWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'
+
+const onWatchlistChange = (season: SeasonResponse) => {
+  if (season.inWatchlist) {
+    removeFromWatchlist({ id: details.id, type: MediaType.Tv, season: season.seasonNumber })
+  } else {
+    addToWatchlist({ id: details.id, type: MediaType.Tv, season: season.seasonNumber })
+  }
+}
 </script>
 
 <template>
@@ -17,9 +32,22 @@ const opened = reactive(new Set<number>())
     <h3 class="spectrum-Heading spectrum-Heading--sizeS">Seasons</h3>
     <div>
       <div v-for="(season, index) in details.seasons" :key="season.id" class="relative">
+        <div
+          class="flex justify-end gap-(--spectrum-spacing-100) py-(--spectrum-spacing-100) sm:absolute sm:top-0 sm:right-0 sm:z-10"
+        >
+          <sp-button
+            v-if="!details.inWatchlist"
+            size="s"
+            variant="secondary"
+            @click="onWatchlistChange(season)"
+          >
+            {{ watchlistText(season) }}
+          </sp-button>
+          <sp-button size="s" variant="secondary">Request Season</sp-button>
+        </div>
         <sp-accordion>
           <sp-accordion-item
-            class="[--mod-accordion-edge-to-text-space:10rem]"
+            class="sm:[--mod-accordion-edge-to-text-space:19rem]"
             :class="{ 'border-t-0': index > 0 }"
             :label="`${season.name} (${season.episodeCount} episodes)`"
             @sp-accordion-item-toggle="opened.add(season.seasonNumber)"
@@ -31,13 +59,6 @@ const opened = reactive(new Set<number>())
             />
           </sp-accordion-item>
         </sp-accordion>
-        <sp-button
-          size="s"
-          variant="secondary"
-          class="absolute top-(--spectrum-spacing-100) right-0"
-        >
-          Request Season
-        </sp-button>
       </div>
     </div>
   </section>

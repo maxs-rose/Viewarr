@@ -18,6 +18,7 @@ public closed record MediaDetails
     public string? OriginalLanguage { get; init; }
     public double VoteAverage { get; init; }
     public int VoteCount { get; init; }
+    public bool InWatchlist { get; init; }
     public List<Genre> Genres { get; init; } = [];
 }
 

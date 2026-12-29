@@ -62,7 +62,7 @@ const sections: Record<string, { label: string; items: Item[] }> = {
 <template>
   <AppPage title="Discover">
     <template #sidebar>
-      <sp-sidenav manage-tab-index :value="page">
+      <sp-sidenav class="w-full" manage-tab-index :value="page">
         <sp-sidenav-item
           label="Home"
           value="home"

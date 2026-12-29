@@ -3,6 +3,8 @@ using Refit;
 using Viewarr.Extensions;
 using Viewarr.Modules.Discover.Clients;
 using Viewarr.Modules.Discover.Options;
+using Viewarr.Modules.Discover.Services;
+using Viewarr.Persistance;
 
 namespace Viewarr.Modules.Discover;
 
@@ -18,5 +20,7 @@ public sealed class DiscoverModule : IModule
             .AddServiceDiscovery()
             .AddHttpMessageHandler<ITmdbClient.Auth>()
             .ConfigurePrimaryHttpMessageHandler(sp => sp.UseProxy(x => x.GetRequiredService<IOptions<DiscoverConfig>>().Value.Tmdb.Proxy));
+
+        builder.Services.AddScoped<IDiscoverDbContext>(x => x.GetRequiredService<ViewarrDbContext>());
     }
 }

@@ -2,7 +2,13 @@
 import type { MediaType } from '@/lib/clients/Api'
 import MediaLoding from '@/modules/discover/components/MediaLoding.vue'
 import MediaTvSeriesOverview from '@/modules/discover/components/MediaTvSeriesOverview.vue'
-import { heroUrl, posterUrl, useMedia } from '@/modules/discover/media'
+import {
+  heroUrl,
+  posterUrl,
+  useAddToWatchlist,
+  useMedia,
+  useRemoveFromWatchlist,
+} from '@/modules/discover/media'
 import { computed } from 'vue'
 
 type Props = {
@@ -13,6 +19,11 @@ type Props = {
 
 const { id, type, open } = defineProps<Props>()
 const { isPending, data } = useMedia(type, id, () => open)
+const { mutate: addToWatchlist } = useAddToWatchlist()
+const { mutate: removeFromWatchlist } = useRemoveFromWatchlist()
+const watchlistText = computed(() =>
+  data.value?.inWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist',
+)
 
 const poster = computed(() => posterUrl(data.value?.posterPath))
 const backdrop = computed(() => heroUrl(data.value?.backdropPath))
@@ -23,7 +34,6 @@ const originalTitle = computed(() => {
 })
 
 const languages = new Intl.DisplayNames(undefined, { type: 'language' })
-// The date has no time, so format it in UTC to keep it from moving back a day.
 const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'long', timeZone: 'UTC' })
 
 const formatRuntime = (minutes: number) => {
@@ -53,7 +63,6 @@ const facts = computed(() => {
   return all.filter(([, value]) => value)
 })
 
-// TMDB scores out of 10, the meter is out of 100.
 const score = computed(() => {
   const { voteAverage = 0, voteCount } = data.value ?? {}
   if (!voteCount) return undefined
@@ -63,6 +72,16 @@ const score = computed(() => {
     label: `User score (${voteCount.toLocaleString()} votes)`,
   }
 })
+
+const onWatchlistChange = () => {
+  if (!data.value) return
+
+  if (data.value.inWatchlist) {
+    removeFromWatchlist({ id: data.value.id, type })
+  } else {
+    addToWatchlist({ id: data.value.id, type })
+  }
+}
 </script>
 
 <template>
@@ -73,8 +92,9 @@ const score = computed(() => {
     underlay
     mode="fullscreen"
     cancelLabel="Close"
-    :secondaryLabel="isPending || !data ? undefined : 'Add to Watchlist'"
+    :secondaryLabel="isPending || !data ? undefined : watchlistText"
     :confirmLabel="isPending || !data ? undefined : 'Request'"
+    @secondary="onWatchlistChange"
   >
     <div v-if="!isPending && data" class="relative isolate">
       <img

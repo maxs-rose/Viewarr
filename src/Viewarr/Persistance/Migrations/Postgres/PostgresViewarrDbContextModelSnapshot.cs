@@ -16,7 +16,7 @@ partial class PostgresViewarrDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227193941_AddJobFailureCount";
+    public override string LastMigrationId => "20261229153323_AddWatchlist";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,6 +27,23 @@ partial class PostgresViewarrDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("Viewarr.Modules.Discover.Persistance.Models.Watchlist", b =>
+            {
+                b.Property<int>("TmdbId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
+
+                b.PrimitiveCollection<int[]>("Seasons")
+                    .IsRequired()
+                    .HasColumnType("integer[]");
+
+                b.HasKey("TmdbId", "Type");
+
+                b.ToTable("Watchlists", "viewarr");
+            });
 
         modelBuilder.Entity("Viewarr.Persistance.Models.JobRecord", b =>
             {

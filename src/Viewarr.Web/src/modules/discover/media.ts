@@ -8,11 +8,27 @@ import {
   type Genre,
   type GetMovieEndpointParams,
   type GetTvEndpointParams,
+  type MediaDetails,
   type Pagination,
 } from '@/lib/clients/Api'
 import { useApi } from '@/lib/useApi'
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/vue-query'
-import { computed, onScopeDispose, ref, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  type QueryClient,
+} from '@tanstack/vue-query'
+import {
+  computed,
+  onScopeDispose,
+  ref,
+  shallowRef,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+  type Ref,
+} from 'vue'
 
 export interface Option<T> {
   value: T
@@ -266,7 +282,10 @@ const toItem = (id: number, title: string, date?: string | null, posterPath?: st
 const useDiscover = <P extends object>(
   key: string,
   toParams: (query: string, filters: Filters, sort: DiscoverSort) => P,
-  fetchPage: (params: P & { page: number; limit: number }, signal: AbortSignal) => Promise<MediaPage>,
+  fetchPage: (
+    params: P & { page: number; limit: number },
+    signal: AbortSignal,
+  ) => Promise<MediaPage>,
   query: Ref<string>,
   filters: Ref<Filters>,
   sort: Ref<DiscoverSort>,
@@ -294,11 +313,7 @@ const useDiscover = <P extends object>(
   })
 }
 
-export const useDiscoverTv = (
-  query: Ref<string>,
-  filters: Ref<Filters>,
-  sort: Ref<DiscoverSort>,
-) =>
+export const useDiscoverTv = (query: Ref<string>, filters: Ref<Filters>, sort: Ref<DiscoverSort>) =>
   useDiscover(
     'tv',
     tvParams,
@@ -388,6 +403,64 @@ export const useGenres = (type: MediaType) =>
       if (!res.ok) throw new Error('Failed to fetch genres')
 
       return res.data
+    },
+  })
+
+const setInWatchlist = (
+  client: QueryClient,
+  type: MediaType,
+  id: number,
+  inWatchlist: boolean,
+  season?: number,
+) =>
+  client.setQueryData<MediaDetails>(['media', type, 'details', id], (data) => {
+    if (!data) return data
+    if (data.type !== 'MediaDetailsTv') return { ...data, inWatchlist }
+
+    const seasons = data.seasons.map((x) =>
+      season === undefined || x.seasonNumber === season ? { ...x, inWatchlist } : x,
+    )
+
+    const wholeShow = season === undefined ? inWatchlist : seasons.every((x) => x.inWatchlist)
+
+    return { ...data, seasons, inWatchlist: wholeShow }
+  })
+
+export const useAddToWatchlist = () =>
+  useMutation<number, void, { type: MediaType; id: number; season?: number }>({
+    mutationKey: ['watchlist', 'add'],
+    mutationFn: async ({ type, id, season }) => {
+      const api = useApi()
+
+      const res = await api.discovery.watchlistAddEndpoint({ id, type, season: season ?? null })
+
+      return res.status
+    },
+    onSuccess: (status, { type, id, season }, _, { client }) => {
+      if (status !== 202) return
+
+      setInWatchlist(client, type, id, true, season)
+    },
+  })
+
+export const useRemoveFromWatchlist = () =>
+  useMutation<number, void, { type: MediaType; id: number; season?: number }>({
+    mutationKey: ['watchlist', 'remove'],
+    mutationFn: async ({ type, id, season }) => {
+      const api = useApi()
+
+      const res = await api.discovery.watchlistRemoveEndpoint({
+        id,
+        type,
+        season: season ?? undefined,
+      })
+
+      return res.status
+    },
+    onSuccess: (status, { type, id, season }, _, { client }) => {
+      if (status !== 202) return
+
+      setInWatchlist(client, type, id, false, season)
     },
   })
 

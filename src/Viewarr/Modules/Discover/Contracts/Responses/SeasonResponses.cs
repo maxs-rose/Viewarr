@@ -7,6 +7,7 @@ public sealed record SeasonResponse
     public required int SeasonNumber { get; init; }
     public required int EpisodeCount { get; init; }
     public string? AirDate { get; init; }
+    public required bool InWatchlist { get; init; }
 }
 
 public sealed record EpisodeResponse

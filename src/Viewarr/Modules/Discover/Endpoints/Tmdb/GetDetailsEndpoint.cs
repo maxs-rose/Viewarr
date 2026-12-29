@@ -1,10 +1,12 @@
 using System.Net;
 using FastEndpoints;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Refit;
 using Viewarr.Modules.Discover.Clients;
 using Viewarr.Modules.Discover.Contracts.Responses;
 using Viewarr.Modules.Discover.Mappers;
+using Viewarr.Modules.Discover.Services;
 
 namespace Viewarr.Modules.Discover.Endpoints.Tmdb;
 
@@ -12,8 +14,11 @@ public sealed record DetailsRequest(
     [property: RouteParam] MediaType Type,
     [property: RouteParam] int Id);
 
-public sealed class GetDetailsEndpoint(IMemoryCache cache, ITmdbClient client)
-    : Endpoint<DetailsRequest, MediaDetails>
+public sealed class GetDetailsEndpoint(
+    IMemoryCache cache,
+    ITmdbClient client,
+    IDiscoverDbContext dbContext
+) : Endpoint<DetailsRequest, MediaDetails>
 {
     public override void Configure()
     {
@@ -31,10 +36,14 @@ public sealed class GetDetailsEndpoint(IMemoryCache cache, ITmdbClient client)
             return;
         }
 
+        var watchlist = await dbContext.Watchlists
+            .Where(x => x.Type == req.Type && x.TmdbId == req.Id)
+            .FirstOrDefaultAsync(ct);
+
         var details = req.Type switch
         {
-            MediaType.Tv => await Load(client.DetailsTv(req.Id, ct), x => x.ToResponse()),
-            MediaType.Movie => await Load(client.DetailsMovie(req.Id, ct), x => x.ToResponse()),
+            MediaType.Tv => await Load(client.DetailsTv(req.Id, ct), x => x.ToResponse(watchlist)),
+            MediaType.Movie => await Load(client.DetailsMovie(req.Id, ct), x => x.ToResponse(watchlist)),
             _ => throw new ArgumentOutOfRangeException()
         };
 
