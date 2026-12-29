@@ -42,10 +42,6 @@
         </Content>
     </ItemGroup>
 
-    <ItemGroup>
-        <Folder Include="Modules\Discover\Mappers\"/>
-    </ItemGroup>
-
     <!-- Writes the OpenAPI spec for the frontend's API client. Skipped if the API hasn't been recompiled since. -->
     <Target Name="GenerateOpenApiSpec"
             AfterTargets="Build"

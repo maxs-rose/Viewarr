@@ -2,16 +2,9 @@ using FastEndpoints;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
-using Viewarr.Modules.Discover.Endpoints.Tmdb;
 using Viewarr.Modules.Discover.Services;
 
 namespace Viewarr.Modules.Discover.Endpoints.Watchlist;
-
-public sealed record RemoveFromWatchlistRequest([property: RouteParam] MediaType Type, [property: RouteParam] int Id)
-{
-    [QueryParam]
-    public int? Season { get; set; }
-}
 
 public sealed class WatchlistRemoveEndpoint(IDiscoverDbContext dbContext, IMemoryCache cache) : Endpoint<RemoveFromWatchlistRequest, Results<Accepted, NoContent>>
 {

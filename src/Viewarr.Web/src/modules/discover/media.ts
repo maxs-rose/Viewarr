@@ -426,6 +426,19 @@ const setInWatchlist = (
     return { ...data, seasons, inWatchlist: wholeShow }
   })
 
+export const useWatchlist = () =>
+  useQuery({
+    queryKey: ['watchlist'],
+    queryFn: async ({ signal }) => {
+      const api = useApi()
+      const res = await api.discovery.getWatchlistEndpoint({ signal })
+
+      if (!res.ok) throw new Error('Failed to fetch watchlist')
+
+      return res.data
+    },
+  })
+
 export const useAddToWatchlist = () =>
   useMutation<number, void, { type: MediaType; id: number; season?: number }>({
     mutationKey: ['watchlist', 'add'],
