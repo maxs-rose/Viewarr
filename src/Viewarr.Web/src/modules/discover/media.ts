@@ -260,8 +260,9 @@ export const useDiscoverTv = (
   })
 }
 
-export const useMedia = (type: MediaType, id: number) => {
+export const useMedia = (type: MediaType, id: number, enabled: MaybeRefOrGetter<boolean>) => {
   const query = useQuery({
+    enabled,
     queryKey: ['media', type, 'details', id] as const,
     queryFn: async ({ queryKey, signal }) => {
       const api = useApi()

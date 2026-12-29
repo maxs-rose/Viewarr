@@ -8,10 +8,11 @@ import { computed } from 'vue'
 type Props = {
   id: number
   type: MediaType
+  open: boolean
 }
 
-const { id, type } = defineProps<Props>()
-const { isPending, data } = useMedia(type, id)
+const { id, type, open } = defineProps<Props>()
+const { isPending, data } = useMedia(type, id, () => open)
 
 const poster = computed(() => posterUrl(data.value?.posterPath))
 const backdrop = computed(() => heroUrl(data.value?.backdropPath))

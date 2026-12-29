@@ -60,6 +60,6 @@ onBeforeRouteLeave(() => {
     @sp-opened="() => (open = true)"
     @sp-closed="onClosed"
   >
-    <MediaOverview :key="timesClosed" :type="type" :id="id" />
+    <MediaOverview :key="timesClosed" :type="type" :id="id" :open="open" />
   </sp-overlay>
 </template>
