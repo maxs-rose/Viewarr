@@ -28,6 +28,15 @@ public interface ITmdbClient
     [Get("/3/movie/{id}")]
     Task<IApiResponse<MovieDetails>> DetailsMovie(int id, CancellationToken ct);
 
+    [Get("/3/account/{accountId}/watchlist/movies")]
+    Task<PaginatedResponse<DiscoveryMovie>> WatchlistMovies(int accountId, [AliasAs("session_id")] string sessionId, int page, CancellationToken ct);
+
+    [Get("/3/account/{accountId}/watchlist/tv")]
+    Task<PaginatedResponse<DiscoveryTv>> WatchlistTv(int accountId, [AliasAs("session_id")] string sessionId, int page, CancellationToken ct);
+
+    [Post("/3/account/{accountId}/watchlist")]
+    Task<IApiResponse> ChangeWatchlist(int accountId, [AliasAs("session_id")] [Query] string sessionId, [Body] WatchlistChange change, CancellationToken ct);
+
     [Get("/3/search/keyword")]
     Task<PaginatedResponse<Keyword>> SearchKeyword(string query, CancellationToken ct);
 
@@ -62,5 +71,6 @@ public interface ITmdbClient
 [JsonSerializable(typeof(TvDetails))]
 [JsonSerializable(typeof(TvSeasonDetails))]
 [JsonSerializable(typeof(MovieDetails))]
+[JsonSerializable(typeof(WatchlistChange))]
 [JsonSerializable(typeof(PaginatedResponse<Keyword>))]
 internal sealed partial class TmdbClientContext : JsonSerializerContext;

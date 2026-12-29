@@ -16,7 +16,6 @@ import {
   keepPreviousData,
   useInfiniteQuery,
   useMutation,
-  useQueries,
   useQuery,
   type QueryClient,
 } from '@tanstack/vue-query'
@@ -374,29 +373,16 @@ export const useMedia = (type: MediaType, id: number, enabled: MaybeRefOrGetter<
   useQuery({ ...mediaQuery(type, id), enabled })
 
 export const useWatchlistItems = () => {
-  const list = useWatchlist()
-
-  const details = useQueries({
-    queries: computed(() => (list.data.value ?? []).map(({ type, id }) => mediaQuery(type, id))),
-  })
+  const { data, isPending, isError, refetch } = useWatchlist()
 
   const items = computed(() =>
-    (list.data.value ?? []).flatMap(({ type, id }, index) => {
-      const media = details.value[index]?.data
-      return media
-        ? [{ type, ...toItem(id, media.title, media.releaseDate, media.posterPath) }]
-        : []
-    }),
+    (data.value ?? []).map(({ type, id, title, releaseDate, posterPath }) => ({
+      type,
+      ...toItem(id, title, releaseDate, posterPath),
+    })),
   )
 
-  return {
-    items,
-    isPending: computed(() => list.isPending.value || details.value.some((x) => x.isPending)),
-    isError: computed(() => list.isError.value || details.value.some((x) => x.isError)),
-    refetch: () => list.refetch(),
-    retry: () =>
-      Promise.all([list.refetch(), ...details.value.map((x) => x.isError && x.refetch())]),
-  }
+  return { items, isPending, isError, refetch }
 }
 
 export const useSeason = (id: number, season: number) =>

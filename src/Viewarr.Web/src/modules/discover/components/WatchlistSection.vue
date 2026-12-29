@@ -3,7 +3,7 @@ import GridContent from '@/modules/discover/components/GridContent.vue'
 import {useWatchlistItems} from '@/modules/discover/media'
 import {computed} from 'vue'
 
-const {items, isPending, isError, refetch, retry} = useWatchlistItems()
+const {items, isPending, isError, refetch} = useWatchlistItems()
 
 const columns = computed(() => Math.ceil(items.value.length / 2))
 </script>
@@ -40,8 +40,8 @@ const columns = computed(() => Math.ceil(items.value.length / 2))
     </div>
 
     <div v-else-if="isError" class="flex items-center gap-(--spectrum-spacing-200)" role="alert">
-      <p class="spectrum-Body spectrum-Body--sizeS">Could not load all of your watchlist.</p>
-      <sp-button size="s" variant="secondary" @click="retry">Try again</sp-button>
+      <p class="spectrum-Body spectrum-Body--sizeS">Could not load your watchlist.</p>
+      <sp-button size="s" variant="secondary" @click="() => refetch()">Try again</sp-button>
     </div>
   </section>
 </template>

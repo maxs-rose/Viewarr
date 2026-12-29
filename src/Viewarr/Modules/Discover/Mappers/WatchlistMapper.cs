@@ -1,15 +1,18 @@
-using Riok.Mapperly.Abstractions;
+using Viewarr.Modules.Discover.Clients.Models.Tmdb;
 using Viewarr.Modules.Discover.Contracts.Responses;
-using Viewarr.Modules.Discover.Persistance.Models;
+using Viewarr.Modules.Discover.Endpoints.Tmdb;
 
 namespace Viewarr.Modules.Discover.Mappers;
 
-[Mapper]
-public static partial class WatchlistMapper
+internal static class WatchlistMapper
 {
-    public static partial IQueryable<WatchlistItem> ToResponse(this IQueryable<Watchlist> watchlist);
+    public static WatchlistItem ToWatchlistItem(this DiscoveryMovie movie)
+    {
+        return new WatchlistItem(MediaType.Movie, movie.Id, movie.Title, movie.ReleaseDate, movie.PosterPath);
+    }
 
-    [MapperIgnoreSource(nameof(Watchlist.Seasons))]
-    [MapProperty(nameof(Watchlist.TmdbId), nameof(WatchlistItem.Id))]
-    private static partial WatchlistItem ToResponse(this Watchlist watchlist);
+    public static WatchlistItem ToWatchlistItem(this DiscoveryTv show)
+    {
+        return new WatchlistItem(MediaType.Tv, show.Id, show.Name, show.FirstAirDate, show.PosterPath);
+    }
 }

@@ -21,6 +21,8 @@ public sealed class DiscoverModule : IModule
             .AddHttpMessageHandler<ITmdbClient.Auth>()
             .ConfigurePrimaryHttpMessageHandler(sp => sp.UseProxy(x => x.GetRequiredService<IOptions<DiscoverConfig>>().Value.Tmdb.Proxy));
 
-        builder.Services.AddScoped<IDiscoverDbContext>(x => x.GetRequiredService<ViewarrDbContext>());
+        builder.Services
+            .AddScoped<TmdbWatchlist>()
+            .AddScoped<IDiscoverDbContext>(x => x.GetRequiredService<ViewarrDbContext>());
     }
 }

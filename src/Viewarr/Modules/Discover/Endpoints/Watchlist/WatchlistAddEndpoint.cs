@@ -7,7 +7,7 @@ using Viewarr.Modules.Discover.Services;
 
 namespace Viewarr.Modules.Discover.Endpoints.Watchlist;
 
-public sealed class WatchlistAddEndpoint(IDiscoverDbContext dbContext, IMemoryCache cache) : Endpoint<AddToWatchlistRequest, Results<Accepted, NoContent>>
+public sealed class WatchlistAddEndpoint(IDiscoverDbContext dbContext, IMemoryCache cache, TmdbWatchlist tmdb) : Endpoint<AddToWatchlistRequest, Results<Accepted, NoContent>>
 {
     public override void Configure()
     {
@@ -25,11 +25,15 @@ public sealed class WatchlistAddEndpoint(IDiscoverDbContext dbContext, IMemoryCa
         }
         else
         {
+            if (!await tmdb.Set(req.Type, req.Id, true, ct))
+                ThrowError("TMDB did not accept the watchlist change", StatusCodes.Status502BadGateway);
+
             dbContext.Watchlists.Add(new Persistance.Models.Watchlist
             {
                 Type = req.Type,
                 TmdbId = req.Id,
-                Seasons = req.Season.HasValue ? [req.Season.Value] : []
+                Seasons = req.Season.HasValue ? [req.Season.Value] : [],
+                AddedDate = DateTime.UtcNow
             });
         }
 

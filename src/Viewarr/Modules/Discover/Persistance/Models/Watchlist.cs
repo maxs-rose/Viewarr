@@ -8,4 +8,6 @@ public sealed class Watchlist
     public MediaType Type { get; set; }
 
     public ICollection<int> Seasons { get; set; } = [];
+
+    public DateTime AddedDate { get; set; }
 }

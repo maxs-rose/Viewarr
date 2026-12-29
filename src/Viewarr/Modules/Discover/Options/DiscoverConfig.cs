@@ -13,5 +13,9 @@ public sealed record TmdbConfig
 {
     public string ApiKey { get; set; } = string.Empty;
 
+    public int AccountId { get; set; } = 0;
+
+    public string SessionId { get; set; } = string.Empty;
+
     public HttpProxyConfig? Proxy { get; set; }
 }

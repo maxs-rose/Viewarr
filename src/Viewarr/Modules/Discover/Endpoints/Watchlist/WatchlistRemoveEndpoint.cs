@@ -6,7 +6,7 @@ using Viewarr.Modules.Discover.Services;
 
 namespace Viewarr.Modules.Discover.Endpoints.Watchlist;
 
-public sealed class WatchlistRemoveEndpoint(IDiscoverDbContext dbContext, IMemoryCache cache) : Endpoint<RemoveFromWatchlistRequest, Results<Accepted, NoContent>>
+public sealed class WatchlistRemoveEndpoint(IDiscoverDbContext dbContext, IMemoryCache cache, TmdbWatchlist tmdb) : Endpoint<RemoveFromWatchlistRequest, Results<Accepted, NoContent>>
 {
     public override void Configure()
     {
@@ -35,6 +35,11 @@ public sealed class WatchlistRemoveEndpoint(IDiscoverDbContext dbContext, IMemor
         {
             dbContext.Watchlists.Remove(watch);
         }
+
+        var removed = !req.Season.HasValue || watch.Seasons.All(x => x == req.Season.Value);
+
+        if (removed && !await tmdb.Set(req.Type, req.Id, false, ct))
+            ThrowError("TMDB did not accept the watchlist change", StatusCodes.Status502BadGateway);
 
         await dbContext.SaveChangesAsync(ct);
 
