@@ -5,13 +5,13 @@ using Viewarr.Modules.Discover.Clients.Models.Tmdb;
 
 namespace Viewarr.Modules.Discover.Endpoints.Tmdb;
 
-public enum GenreType
+public enum MediaType
 {
     Tv,
     Movie
 }
 
-public sealed record GenreRequest([property: RouteParam] GenreType Type);
+public sealed record GenreRequest([property: RouteParam] MediaType Type);
 
 public sealed class GetGenresEndpoint(IMemoryCache cache, ITmdbClient client) : Endpoint<GenreRequest, List<Genre>>
 {
@@ -30,8 +30,8 @@ public sealed class GetGenresEndpoint(IMemoryCache cache, ITmdbClient client) : 
 
         var genres = req.Type switch
         {
-            GenreType.Tv => await client.GenresTv(ct),
-            GenreType.Movie => await client.GenresMovie(ct),
+            MediaType.Tv => await client.GenresTv(ct),
+            MediaType.Movie => await client.GenresMovie(ct),
             _ => throw new ArgumentOutOfRangeException()
         };
         var items = genres?.Items;

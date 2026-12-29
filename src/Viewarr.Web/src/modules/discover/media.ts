@@ -1,11 +1,11 @@
 import {
   DiscoverSort,
+  MediaType,
   TvLanguage,
   TvRating,
   TvStatus,
   WatchRegion,
   type Genre,
-  type GenreType,
   type GetTvEndpointParams,
 } from '@/lib/clients/Api'
 import { useApi } from '@/lib/useApi'
@@ -260,7 +260,39 @@ export const useDiscoverTv = (
   })
 }
 
-export const useGenres = (type: GenreType) =>
+export const useMedia = (type: MediaType, id: number) => {
+  const query = useQuery({
+    queryKey: ['media', type, 'details', id] as const,
+    queryFn: async ({ queryKey, signal }) => {
+      const api = useApi()
+      const [, type, , id] = queryKey
+
+      const res = await api.discovery.getDetailsEndpoint({ type, id }, { signal })
+
+      if (!res.ok) throw new Error('Failed to get details')
+
+      return res.data
+    },
+    staleTime: Infinity,
+  })
+
+  return { ...query }
+}
+
+export const useSeason = (id: number, season: number) =>
+  useQuery({
+    queryKey: ['media', MediaType.Tv, 'details', id, 'season', season] as const,
+    staleTime: Infinity,
+    queryFn: async ({ signal }) => {
+      const res = await useApi().discovery.getSeasonEndpoint({ id, season }, { signal })
+
+      if (!res.ok) throw new Error('Failed to get season')
+
+      return res.data
+    },
+  })
+
+export const useGenres = (type: MediaType) =>
   useQuery({
     queryKey: ['discovery', 'genres', type] as const,
     staleTime: Infinity,
@@ -347,3 +379,15 @@ export const useDiscoverSorts = () =>
     [DiscoverSort.DateDesc]: 'Newest first',
     [DiscoverSort.DateAsc]: 'Oldest first',
   })
+
+const posterBase = 'https://image.tmdb.org/t/p/w300_and_h450_face/'
+export const posterUrl = (path?: string | null) =>
+  path ? posterBase + path.replace(/^\//, '') : undefined
+
+const stillBase = 'https://image.tmdb.org/t/p/w300/'
+export const stillUrl = (path?: string | null) =>
+  path ? stillBase + path.replace(/^\//, '') : undefined
+
+const heroBase = 'https://image.tmdb.org/t/p/w1920_and_h800_multi_faces/'
+export const heroUrl = (path?: string | null) =>
+  path ? heroBase + path.replace(/^\//, '') : undefined

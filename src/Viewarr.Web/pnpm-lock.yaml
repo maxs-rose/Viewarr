@@ -11,10 +11,16 @@ importers:
       '@microsoft/fetch-event-source':
         specifier: ^2.0.1
         version: 2.0.1
+      '@spectrum-web-components/accordion':
+        specifier: ^1.12.6
+        version: 1.12.6
       '@spectrum-web-components/action-button':
         specifier: ^1.12.6
         version: 1.12.6
       '@spectrum-web-components/asset':
+        specifier: ^1.12.6
+        version: 1.12.6
+      '@spectrum-web-components/badge':
         specifier: ^1.12.6
         version: 1.12.6
       '@spectrum-web-components/button':
@@ -47,6 +53,9 @@ importers:
       '@spectrum-web-components/menu':
         specifier: ^1.12.6
         version: 1.12.6
+      '@spectrum-web-components/meter':
+        specifier: ^1.12.6
+        version: 1.12.6
       '@spectrum-web-components/overlay':
         specifier: ^1.12.6
         version: 1.12.6
@@ -72,6 +81,9 @@ importers:
         specifier: ^1.12.6
         version: 1.12.6
       '@spectrum-web-components/split-view':
+        specifier: ^1.12.6
+        version: 1.12.6
+      '@spectrum-web-components/styles':
         specifier: ^1.12.6
         version: 1.12.6
       '@spectrum-web-components/table':
@@ -929,6 +941,9 @@ packages:
     peerDependencies:
       solid-js: ^1.6.12
 
+  '@spectrum-web-components/accordion@1.12.6':
+    resolution: {integrity: sha512-lnKDb//LDigOkv2nBqQ0MHXe11b0sK9p+OIYEL9pWw6euhFBU4pNa0WNfnIkphVbbRb1XHQ1XNXBEgKA0eSaxA==}
+
   '@spectrum-web-components/action-button@1.12.6':
     resolution: {integrity: sha512-GW0MPcXYbCPm/cJxUdAENy7SJbgJQHqdEFGUDVnGVCFkCEDUmBhJP6UCQfZs6aTWbVsk/k8FR9BcYSB+C2uzUA==}
 
@@ -937,6 +952,9 @@ packages:
 
   '@spectrum-web-components/asset@1.12.6':
     resolution: {integrity: sha512-8PLLAiWjYy76dPdo2h2+zQ8GPM9BhljGnM7h34La8vmM/z4AJv4R4TiCOCsT1Due2zXpQgDBCwMe57i1StkVIw==}
+
+  '@spectrum-web-components/badge@1.12.6':
+    resolution: {integrity: sha512-gwMGF/cIHfelww2b9tfRIVBHCNnTOObfr53D9LYzjcm5N3HUpZPnq7cDaAggtLOK4i7UytN4UrokuWTHUNojDg==}
 
   '@spectrum-web-components/base@1.12.6':
     resolution: {integrity: sha512-m9mlaj2ZkJ2LDHk3w9eQRL9CPAKSE2V7N+ndf1GUyOC8NWUICd9OE+rAgi+4ioN0+l8W2v4Xs62S9RZdilnlgQ==}
@@ -994,6 +1012,9 @@ packages:
 
   '@spectrum-web-components/menu@1.12.6':
     resolution: {integrity: sha512-4l6D58WTSHHiGXpMe+vzUJdL2WMfiY2PlZqb8SqCZzGAeYPFiVACbPPUWxiOD1p2vBP4gPnHqMW1Q4BbSmBiDw==}
+
+  '@spectrum-web-components/meter@1.12.6':
+    resolution: {integrity: sha512-Sio2KKsQ7LlxZXGtPz+5p6Qd5icXB7j4JRc5O/4Ew99h3zFLlJuZn7QhWSZ0vyQAsopEPYGCoiksOnDsYTKCeA==}
 
   '@spectrum-web-components/modal@1.12.6':
     resolution: {integrity: sha512-Zjec/Y9ma/bDfauYF/aaoWPvP+JQsS+uCsJckjqF1RfP1YjzyVr01e/Ge3lJbRB+E0FIuHf9X9MrcenptgVq8w==}
@@ -3358,6 +3379,14 @@ snapshots:
     dependencies:
       solid-js: 1.9.21
 
+  '@spectrum-web-components/accordion@1.12.6':
+    dependencies:
+      '@spectrum-web-components/base': 1.12.6
+      '@spectrum-web-components/icon': 1.12.6
+      '@spectrum-web-components/icons-ui': 1.12.6
+      '@spectrum-web-components/reactive-controllers': 1.12.6
+      '@spectrum-web-components/shared': 1.12.6
+
   '@spectrum-web-components/action-button@1.12.6':
     dependencies:
       '@spectrum-web-components/base': 1.12.6
@@ -3379,6 +3408,11 @@ snapshots:
   '@spectrum-web-components/asset@1.12.6':
     dependencies:
       '@spectrum-web-components/base': 1.12.6
+
+  '@spectrum-web-components/badge@1.12.6':
+    dependencies:
+      '@spectrum-web-components/base': 1.12.6
+      '@spectrum-web-components/shared': 1.12.6
 
   '@spectrum-web-components/base@1.12.6':
     dependencies:
@@ -3511,6 +3545,13 @@ snapshots:
       '@spectrum-web-components/icons-ui': 1.12.6
       '@spectrum-web-components/overlay': 1.12.6
       '@spectrum-web-components/popover': 1.12.6
+      '@spectrum-web-components/reactive-controllers': 1.12.6
+      '@spectrum-web-components/shared': 1.12.6
+
+  '@spectrum-web-components/meter@1.12.6':
+    dependencies:
+      '@spectrum-web-components/base': 1.12.6
+      '@spectrum-web-components/field-label': 1.12.6
       '@spectrum-web-components/reactive-controllers': 1.12.6
       '@spectrum-web-components/shared': 1.12.6
 

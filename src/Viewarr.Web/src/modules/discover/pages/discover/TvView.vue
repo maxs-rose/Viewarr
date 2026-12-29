@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GenreType } from '@/lib/clients/Api'
+import { MediaType } from '@/lib/clients/Api'
 import ContentGrid from '@/modules/discover/components/ContentGrid.vue'
 import GridContent from '@/modules/discover/components/GridContent.vue'
 import MediaToolbar from '@/modules/discover/components/MediaToolbar.vue'
@@ -14,11 +14,7 @@ import {
 } from '@/modules/discover/media'
 import { computed } from 'vue'
 
-const posterBase = 'https://image.tmdb.org/t/p/w300_and_h450_face/'
-const posterUrl = (path?: string | null) =>
-  path ? posterBase + path.replace(/^\//, '') : undefined
-
-const { data: genreData } = useGenres(GenreType.Tv)
+const { data: genreData } = useGenres(MediaType.Tv)
 const genres = computed(() => genreData.value ?? [])
 const { options: statuses } = useTvStatuses()
 
@@ -64,11 +60,11 @@ const retry = () => (hasNextPage.value ? fetchNextPage() : refetch())
     <GridContent
       v-for="show in shows"
       :key="show.id"
+      :type="MediaType.Tv"
       :id="show.id"
-      :cover-image="posterUrl(show.posterPath)"
+      :poster-image="show.posterPath"
       :title="show.name"
       :year="show.firstAirDate?.slice(0, 4) ?? ''"
-      @click="() => console.log('clicked', show.id)"
     />
   </ContentGrid>
   <sp-illustrated-message v-else-if="!isPending && !isError">

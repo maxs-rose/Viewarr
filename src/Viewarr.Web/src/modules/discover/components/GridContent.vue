@@ -1,27 +1,47 @@
 <script setup lang="ts">
+import type { MediaType } from '@/lib/clients/Api'
+import MediaOverview from '@/modules/discover/components/MediaOverview.vue'
+import { posterUrl } from '@/modules/discover/media'
+import { computed, ref, useTemplateRef } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
+
 type Props = {
+  type: MediaType
   id: number
-  coverImage?: string
+  posterImage?: string | null
   title: string
   year: string
 }
 
-const { coverImage, title, year } = defineProps<Props>()
+const { type, posterImage, title, year } = defineProps<Props>()
+
+const element = useTemplateRef('content')
+const open = ref(false)
+
+const timesClosed = ref(0)
+const onClosed = () => {
+  open.value = false
+  timesClosed.value++
+}
+
+const poster = computed(() => posterUrl(posterImage))
+
+onBeforeRouteLeave(() => {
+  if (!open.value) return true
+
+  open.value = false
+  return false
+})
 </script>
 
 <template>
   <li
+    ref="content"
     tabindex="0"
-    class="select-none group relative overflow-hidden rounded-lg transition-transform hover:z-10 hover:scale-105 focus:z-10 focus:scale-105"
+    class="select-none group relative overflow-hidden rounded-lg transition-transform hover:z-10 hover:scale-105 focus:z-10 focus:scale-105 cursor-pointer"
   >
     <sp-asset class="aspect-2/3 h-auto w-full overflow-hidden">
-      <img
-        v-if="coverImage"
-        :src="coverImage"
-        :alt="title"
-        loading="lazy"
-        class="size-full object-cover"
-      />
+      <img v-if="poster" :src="poster" :alt="title" loading="lazy" class="size-full object-cover" />
       <span v-else class="p-3 text-center text-sm">{{ title }}</span>
     </sp-asset>
     <div
@@ -31,4 +51,15 @@ const { coverImage, title, year } = defineProps<Props>()
       <p class="text-sm">{{ year }}</p>
     </div>
   </li>
+
+  <sp-overlay
+    :triggerElement="element"
+    triggerInteraction="click"
+    type="modal"
+    :open.prop="open"
+    @sp-opened="() => (open = true)"
+    @sp-closed="onClosed"
+  >
+    <MediaOverview :key="timesClosed" :type="type" :id="id" />
+  </sp-overlay>
 </template>

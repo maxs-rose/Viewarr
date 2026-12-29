@@ -19,6 +19,15 @@ public interface ITmdbClient
     [Get("/3/genre/movie/list")]
     Task<Genres> GenresMovie(CancellationToken ct);
 
+    [Get("/3/tv/{id}")]
+    Task<IApiResponse<TvDetails>> DetailsTv(int id, CancellationToken ct);
+
+    [Get("/3/tv/{id}/season/{season}")]
+    Task<IApiResponse<TvSeasonDetails>> SeasonTv(int id, int season, CancellationToken ct);
+
+    [Get("/3/movie/{id}")]
+    Task<IApiResponse<MovieDetails>> DetailsMovie(int id, CancellationToken ct);
+
     [Get("/3/search/keyword")]
     Task<PaginatedResponse<Keyword>> SearchKeyword(string query, CancellationToken ct);
 
@@ -43,5 +52,8 @@ public interface ITmdbClient
 [JsonSerializable(typeof(AuthenticationResult))]
 [JsonSerializable(typeof(PaginatedResponse<DiscoveryTv>))]
 [JsonSerializable(typeof(Genres))]
+[JsonSerializable(typeof(TvDetails))]
+[JsonSerializable(typeof(TvSeasonDetails))]
+[JsonSerializable(typeof(MovieDetails))]
 [JsonSerializable(typeof(PaginatedResponse<Keyword>))]
 internal sealed partial class TmdbClientContext : JsonSerializerContext;

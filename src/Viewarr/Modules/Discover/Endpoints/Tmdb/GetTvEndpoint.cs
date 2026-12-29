@@ -29,7 +29,9 @@ public sealed class GetTvEndpoint(IMemoryCache cache, ITmdbClient client) : Endp
     {
         int? year = req.From is { } from && req.To is { } to && from.Year == to.Year ? from.Year : null;
 
-        return ToPage(await client.SearchTv(req.ToSearchQuery(year), ct));
+        var query = req.ToSearchQuery(year);
+
+        return await CachedPage(query, () => client.SearchTv(query, ct));
     }
 
     private async Task<PaginatedResponse> Discover(DiscoverTvRequest req, CancellationToken ct)
@@ -48,19 +50,31 @@ public sealed class GetTvEndpoint(IMemoryCache cache, ITmdbClient client) : Endp
             AnyOf(req.Providers),
             req.Providers is { Length: > 0 } ? req.Region.ToString() : null);
 
-        return ToPage(await client.DiscoverTv(query, ct));
+        return await CachedPage(query, () => client.DiscoverTv(query, ct));
     }
 
-    private static PaginatedResponse ToPage(IApiResponse<PaginatedResponse<DiscoveryTv>> res)
+    private async Task<PaginatedResponse> CachedPage(
+        object query,
+        Func<Task<IApiResponse<PaginatedResponse<DiscoveryTv>>>> load)
     {
+        if (cache.TryGetValue(query, out PaginatedResponse? cached) && cached is not null)
+            return cached;
+
+        var res = await load();
+
         if (res.Content is null) throw new BadHttpRequestException("Failed to get page from TMDB");
 
-        return PaginatedResponse.Build(
+        var page = PaginatedResponse.Build(
             res.Content.Results.ToResponses(),
             res.Content.Page,
             res.Content.Results.Count,
             res.Content.TotalPages,
             res.Content.TotalResults);
+
+        if (res.Content.Results.Count > 0)
+            cache.Set(query, page, TimeSpan.FromMinutes(5));
+
+        return page;
     }
 
     private static string? AnyOf(IEnumerable<int>? ids)

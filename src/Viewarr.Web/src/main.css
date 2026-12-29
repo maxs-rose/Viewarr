@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@spectrum-web-components/styles/typography.css';
 
 /* Make `dark:` follow the app's theme (stores/theme.ts) instead of the operating system. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
@@ -22,6 +23,7 @@
     sp-action-menu,
     sp-alert-banner,
     sp-alert-dialog,
+    sp-dialog-wrapper,
     sp-asset,
     sp-avatar,
     sp-badge,
