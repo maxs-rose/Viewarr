@@ -1,11 +1,6 @@
-using System.Net;
 using FastEndpoints;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
-using Refit;
-using Viewarr.Modules.Discover.Clients;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Viewarr.Modules.Discover.Contracts.Responses;
-using Viewarr.Modules.Discover.Mappers;
 using Viewarr.Modules.Discover.Services;
 
 namespace Viewarr.Modules.Discover.Endpoints.Tmdb;
@@ -14,11 +9,7 @@ public sealed record DetailsRequest(
     [property: RouteParam] MediaType Type,
     [property: RouteParam] int Id);
 
-public sealed class GetDetailsEndpoint(
-    IMemoryCache cache,
-    ITmdbClient client,
-    IDiscoverDbContext dbContext
-) : Endpoint<DetailsRequest, MediaDetails>
+public sealed class GetDetailsEndpoint(TmdbService service) : Endpoint<DetailsRequest, Results<Ok<MediaDetails>, NotFound>>
 {
     public override void Configure()
     {
@@ -26,47 +17,12 @@ public sealed class GetDetailsEndpoint(
         Group<DiscoveryGroup>();
     }
 
-    public override async Task HandleAsync(DetailsRequest req, CancellationToken ct)
+    public override async Task<Results<Ok<MediaDetails>, NotFound>> ExecuteAsync(DetailsRequest req, CancellationToken ct)
     {
-        var key = $"tmdb-details-{req.Type}-{req.Id}";
-
-        if (cache.TryGetValue(key, out MediaDetails? cached) && cached is not null)
+        return await service.GetDetails(req.Type, req.Id, ct) switch
         {
-            await Send.OkAsync(cached, ct);
-            return;
-        }
-
-        var watchlist = await dbContext.Watchlists
-            .Where(x => x.Type == req.Type && x.TmdbId == req.Id)
-            .FirstOrDefaultAsync(ct);
-
-        var details = req.Type switch
-        {
-            MediaType.Tv => await Load(client.DetailsTv(req.Id, ct), x => x.ToResponse(watchlist)),
-            MediaType.Movie => await Load(client.DetailsMovie(req.Id, ct), x => x.ToResponse(watchlist)),
-            _ => throw new ArgumentOutOfRangeException()
+            null => TypedResults.NotFound(),
+            var x => TypedResults.Ok(x)
         };
-
-        if (details is null)
-        {
-            await Send.NotFoundAsync(ct);
-            return;
-        }
-
-        cache.Set(key, details, TimeSpan.FromMinutes(5));
-        await Send.OkAsync(details, ct);
-    }
-
-    private static async Task<MediaDetails?> Load<T>(
-        Task<IApiResponse<T>> request,
-        Func<T, MediaDetails> map) where T : class
-    {
-        var res = await request;
-
-        if (res.StatusCode == HttpStatusCode.NotFound) return null;
-
-        if (res.Content is null) throw new BadHttpRequestException("Failed to get details from TMDB");
-
-        return map(res.Content);
     }
 }

@@ -15,7 +15,7 @@ partial class SqlLiteViewarrDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229175052_AddWatchlistAddedDate";
+    public override string LastMigrationId => "20261230210746_AddWatchlistDetails";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -35,7 +35,17 @@ partial class SqlLiteViewarrDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("AddedDate")
                     .HasColumnType("TEXT");
 
+                b.Property<string>("PosterPath")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ReleaseDate")
+                    .HasColumnType("TEXT");
+
                 b.PrimitiveCollection<string>("Seasons")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Title")
                     .IsRequired()
                     .HasColumnType("TEXT");
 

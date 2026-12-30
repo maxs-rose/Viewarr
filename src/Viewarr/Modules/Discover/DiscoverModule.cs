@@ -22,7 +22,7 @@ public sealed class DiscoverModule : IModule
             .ConfigurePrimaryHttpMessageHandler(sp => sp.UseProxy(x => x.GetRequiredService<IOptions<DiscoverConfig>>().Value.Tmdb.Proxy));
 
         builder.Services
-            .AddScoped<TmdbWatchlist>()
+            .AddScoped<TmdbService>()
             .AddScoped<IDiscoverDbContext>(x => x.GetRequiredService<ViewarrDbContext>());
     }
 }

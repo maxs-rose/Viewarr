@@ -16,7 +16,7 @@ partial class PostgresViewarrDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229175104_AddWatchlistAddedDate";
+    public override string LastMigrationId => "20261230210755_AddWatchlistDetails";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -39,9 +39,19 @@ partial class PostgresViewarrDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("AddedDate")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<string>("PosterPath")
+                    .HasColumnType("text");
+
+                b.Property<string>("ReleaseDate")
+                    .HasColumnType("text");
+
                 b.PrimitiveCollection<int[]>("Seasons")
                     .IsRequired()
                     .HasColumnType("integer[]");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasColumnType("text");
 
                 b.HasKey("TmdbId", "Type");
 

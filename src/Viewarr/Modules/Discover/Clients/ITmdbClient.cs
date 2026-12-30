@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
 using Refit;
 using Viewarr.Modules.Discover.Clients.Models.Tmdb;
+using Viewarr.Modules.Discover.Endpoints.Tmdb;
 using Viewarr.Modules.Discover.Options;
 
 namespace Viewarr.Modules.Discover.Clients;
@@ -13,11 +14,31 @@ public interface ITmdbClient
     [Get("/3/authentication")]
     Task<IApiResponse<AuthenticationResult>> Authenticate(CancellationToken ct);
 
+    Task<Genres> Generes(MediaType type, CancellationToken ct)
+    {
+        return type switch
+        {
+            MediaType.Tv => GenresTv(ct),
+            MediaType.Movie => GenresMovie(ct),
+            _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+        };
+    }
+
     [Get("/3/genre/tv/list")]
     Task<Genres> GenresTv(CancellationToken ct);
 
     [Get("/3/genre/movie/list")]
     Task<Genres> GenresMovie(CancellationToken ct);
+
+    public async Task<DetailResponse> GetDetails(MediaType type, int id, CancellationToken ct)
+    {
+        return type switch
+        {
+            MediaType.Tv => await DetailsTv(id, ct),
+            MediaType.Movie => await DetailsMovie(id, ct),
+            _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+        };
+    }
 
     [Get("/3/tv/{id}")]
     Task<IApiResponse<TvDetails>> DetailsTv(int id, CancellationToken ct);
@@ -27,15 +48,6 @@ public interface ITmdbClient
 
     [Get("/3/movie/{id}")]
     Task<IApiResponse<MovieDetails>> DetailsMovie(int id, CancellationToken ct);
-
-    [Get("/3/account/{accountId}/watchlist/movies")]
-    Task<PaginatedResponse<DiscoveryMovie>> WatchlistMovies(int accountId, [AliasAs("session_id")] string sessionId, int page, CancellationToken ct);
-
-    [Get("/3/account/{accountId}/watchlist/tv")]
-    Task<PaginatedResponse<DiscoveryTv>> WatchlistTv(int accountId, [AliasAs("session_id")] string sessionId, int page, CancellationToken ct);
-
-    [Post("/3/account/{accountId}/watchlist")]
-    Task<IApiResponse> ChangeWatchlist(int accountId, [AliasAs("session_id")] [Query] string sessionId, [Body] WatchlistChange change, CancellationToken ct);
 
     [Get("/3/search/keyword")]
     Task<PaginatedResponse<Keyword>> SearchKeyword(string query, CancellationToken ct);

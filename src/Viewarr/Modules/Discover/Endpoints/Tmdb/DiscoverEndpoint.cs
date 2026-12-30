@@ -28,7 +28,6 @@ public abstract class DiscoverEndpoint<TRequest, TResult, TResponse>(IMemoryCach
 
     protected abstract List<TResponse> ToResponses(List<TResult> results);
 
-    /// <summary>Only a year can be searched by, so the dates count when both are in the same one.</summary>
     protected static int? SearchYear(TRequest req)
     {
         return req.From is { } from && req.To is { } to && from.Year == to.Year ? from.Year : null;

@@ -10,4 +10,8 @@ public sealed class Watchlist
     public ICollection<int> Seasons { get; set; } = [];
 
     public DateTime AddedDate { get; set; }
+
+    public string Title { get; set; } = string.Empty;
+    public string? ReleaseDate { get; set; }
+    public string? PosterPath { get; set; }
 }
