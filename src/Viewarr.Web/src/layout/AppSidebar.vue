@@ -42,11 +42,14 @@ const buttonColors = ({ name, color }: AppModule) => {
   <aside
     class="flex w-16 shrink-0 flex-col items-center gap-2 border-r border-(--spectrum-gray-300) bg-(--spectrum-gray-50) py-3"
   >
-    <img
-      :src="`/logo/icon-${theme.color}.svg`"
-      alt="Viewarr"
-      class="mb-2 size-11 shrink-0 select-none"
-    />
+    <picture class="contents">
+      <source media="(prefers-reduced-motion: reduce)" :srcset="`/logo/icon-${theme.color}.svg`" />
+      <img
+        :src="`/logo/icon-${theme.color}-animated.svg`"
+        alt="Viewarr"
+        class="mb-2 size-11 shrink-0 select-none"
+      />
+    </picture>
     <nav
       aria-label="Modules"
       class="flex min-h-0 w-full flex-1 flex-col items-center gap-2 overflow-y-auto"
