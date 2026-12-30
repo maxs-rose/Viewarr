@@ -16,7 +16,7 @@ partial class PostgresViewarrDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230210755_AddWatchlistDetails";
+    public override string LastMigrationId => "20261230215659_AddServices";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,6 +27,43 @@ partial class PostgresViewarrDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("Viewarr.Modules.Discover.Persistance.Models.Service", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("ApiKey")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Hostname")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Service")
+                    .IsRequired()
+                    .HasMaxLength(8)
+                    .HasColumnType("character varying(8)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Service", "Name")
+                    .IsUnique();
+
+                b.ToTable("Services", "viewarr");
+
+                b.HasDiscriminator<string>("Service").HasValue("Service");
+
+                b.UseTphMappingStrategy();
+            });
 
         modelBuilder.Entity("Viewarr.Modules.Discover.Persistance.Models.Watchlist", b =>
             {
@@ -97,6 +134,24 @@ partial class PostgresViewarrDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("TrackingID");
 
                 b.ToTable("Jobs", "viewarr");
+            });
+
+        modelBuilder.Entity("Viewarr.Modules.Discover.Persistance.Models.JellyfinService", b =>
+            {
+                b.HasBaseType("Viewarr.Modules.Discover.Persistance.Models.Service");
+
+                b.HasDiscriminator().HasValue("Jellyfin");
+            });
+
+        modelBuilder.Entity("Viewarr.Modules.Discover.Persistance.Models.SonarrService", b =>
+            {
+                b.HasBaseType("Viewarr.Modules.Discover.Persistance.Models.Service");
+
+                b.Property<string>("Version")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.HasDiscriminator().HasValue("Sonarr");
             });
 #pragma warning restore 612, 618
     }

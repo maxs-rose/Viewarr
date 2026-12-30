@@ -6,6 +6,7 @@ namespace Viewarr.Modules.Discover.Services;
 public interface IDiscoverDbContext
 {
     DbSet<Watchlist> Watchlists { get; }
+    DbSet<Service> Services { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

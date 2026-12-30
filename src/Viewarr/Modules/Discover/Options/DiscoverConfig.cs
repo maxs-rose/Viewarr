@@ -7,15 +7,19 @@ public sealed record DiscoverConfig
     internal const string ConfigSection = "Discover";
 
     public TmdbConfig Tmdb { get; set; } = new();
+    public SonarrConfig Sonarr { get; set; } = new();
 }
 
 public sealed record TmdbConfig
 {
     public string ApiKey { get; set; } = string.Empty;
 
-    public int AccountId { get; set; } = 0;
+    public HttpProxyConfig? Proxy { get; set; }
+}
 
-    public string SessionId { get; set; } = string.Empty;
+public sealed record SonarrConfig
+{
+    public string ApiKey { get; set; } = string.Empty;
 
     public HttpProxyConfig? Proxy { get; set; }
 }

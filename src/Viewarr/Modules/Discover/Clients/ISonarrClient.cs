@@ -1,0 +1,39 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Refit;
+using Viewarr.Modules.Discover.Clients.Models.Sonarr;
+using Viewarr.Modules.Discover.Persistance.Models;
+
+namespace Viewarr.Modules.Discover.Clients;
+
+public interface ISonarrClient
+{
+    private const string ServerNameProperty = "ServerName";
+    private static readonly HttpRequestOptionsKey<SonarrService> ServerName = new(ServerNameProperty);
+
+    [Get("/api")]
+    Task<IApiResponse<ApiInfo>> GetApiInfo([Property(ServerNameProperty)] SonarrService server, CancellationToken ct);
+
+    internal sealed class Server : DelegatingHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            if (!request.Options.TryGetValue(ServerName, out var service))
+                throw new InvalidOperationException("Sonarr server name is required");
+
+            var reqUrl = request.RequestUri!.PathAndQuery;
+
+            if (!string.IsNullOrWhiteSpace(service.Version) && reqUrl.StartsWith("/api/"))
+                reqUrl = $"/{service.Version}{reqUrl[4..]}";
+
+            request.RequestUri = new Uri($"{service.Hostname.AbsoluteUri.TrimEnd("/")}{reqUrl}");
+            request.Headers.Add("X-Api-Key", service.ApiKey);
+
+            return await base.SendAsync(request, ct);
+        }
+    }
+}
+
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+[JsonSerializable(typeof(ApiInfo))]
+internal sealed partial class SonarrClientContext : JsonSerializerContext;

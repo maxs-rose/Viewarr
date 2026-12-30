@@ -22,6 +22,13 @@ public sealed class DiscoverModule : IModule
             .ConfigurePrimaryHttpMessageHandler(sp => sp.UseProxy(x => x.GetRequiredService<IOptions<DiscoverConfig>>().Value.Tmdb.Proxy));
 
         builder.Services
+            .AddTransient<ISonarrClient.Server>()
+            .AddRefitGeneratedClient<ISonarrClient>(SonarrClientContext.Default)
+            .ConfigureHttpClient(x => x.BaseAddress = new Uri("https+http://Sonarr"))
+            .AddHttpMessageHandler<ISonarrClient.Server>()
+            .ConfigurePrimaryHttpMessageHandler(sp => sp.UseProxy(x => x.GetRequiredService<IOptions<DiscoverConfig>>().Value.Tmdb.Proxy));
+
+        builder.Services
             .AddScoped<TmdbService>()
             .AddScoped<IDiscoverDbContext>(x => x.GetRequiredService<ViewarrDbContext>());
     }
