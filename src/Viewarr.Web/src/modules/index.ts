@@ -52,7 +52,7 @@ export const modules: [AppModule, ...AppModule[]] = [
       {
         name: 'discover-settings',
         path: 'settings',
-        component: () => import('@/modules/discover/pages/PlaceholderView.vue'),
+        component: () => import('@/modules/discover/pages/discover/SettingsView.vue'),
       },
     ],
   },

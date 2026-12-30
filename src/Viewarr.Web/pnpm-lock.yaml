@@ -44,6 +44,9 @@ importers:
       '@spectrum-web-components/field-label':
         specifier: ^1.12.6
         version: 1.12.6
+      '@spectrum-web-components/help-text':
+        specifier: ^1.12.6
+        version: 1.12.6
       '@spectrum-web-components/icons-workflow':
         specifier: ^1.12.6
         version: 1.12.6

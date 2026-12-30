@@ -13,6 +13,6 @@ public closed record UpdateServiceRequest
     public required string ApiKey { get; set; }
 }
 
-public closed record UpdateSonarrServiceRequest : UpdateServiceRequest;
+public sealed record UpdateSonarrServiceRequest : UpdateServiceRequest;
 
-public closed record UpdateJellyfinServiceRequest : UpdateServiceRequest;
+public sealed record UpdateJellyfinServiceRequest : UpdateServiceRequest;
