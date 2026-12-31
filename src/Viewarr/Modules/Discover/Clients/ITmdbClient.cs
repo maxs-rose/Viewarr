@@ -43,6 +43,9 @@ public interface ITmdbClient
     [Get("/3/tv/{id}")]
     Task<IApiResponse<TvDetails>> DetailsTv(int id, CancellationToken ct);
 
+    [Get("/3/tv/{id}/keywords")]
+    Task<IApiResponse<TvKeywords>> KeywordsTv(int id, CancellationToken ct);
+
     [Get("/3/tv/{id}/season/{season}")]
     Task<IApiResponse<TvSeasonDetails>> SeasonTv(int id, int season, CancellationToken ct);
 
@@ -82,6 +85,7 @@ public interface ITmdbClient
 [JsonSerializable(typeof(Genres))]
 [JsonSerializable(typeof(TvDetails))]
 [JsonSerializable(typeof(TvSeasonDetails))]
+[JsonSerializable(typeof(TvKeywords))]
 [JsonSerializable(typeof(MovieDetails))]
 [JsonSerializable(typeof(WatchlistChange))]
 [JsonSerializable(typeof(PaginatedResponse<Keyword>))]

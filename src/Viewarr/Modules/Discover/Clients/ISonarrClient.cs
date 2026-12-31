@@ -20,7 +20,7 @@ public interface ISonarrClient
     [Get("/api/rootfolder")]
     Task<IApiResponse<List<RootFolder>>> RootFolders([Property(ServerNameProperty)] SonarrService server, CancellationToken ct);
 
-    [Get("/api/series/lookup")]
+    [Get("/api/series/")]
     Task<IApiResponse<List<SeriesLookup>>> SeriesLookup(
         [Property(ServerNameProperty)] SonarrService server,
         SeriesLookupQuery query,
