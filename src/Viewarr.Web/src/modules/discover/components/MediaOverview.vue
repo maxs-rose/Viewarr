@@ -10,8 +10,11 @@ import {
   useMedia,
   useRemoveFromWatchlist,
   useRemoveRequest,
+  useWatchlistPending,
 } from '@/modules/discover/media'
-import { computed, ref } from 'vue'
+import type { Button } from '@spectrum-web-components/button'
+import type { DialogWrapper } from '@spectrum-web-components/dialog'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 
 type Props = {
   id: number
@@ -25,6 +28,19 @@ const { mutate: addToWatchlist } = useAddToWatchlist()
 const { mutate: removeFromWatchlist } = useRemoveFromWatchlist()
 const watchlistText = computed(() =>
   data.value?.inWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist',
+)
+
+const isWatchlistPending = useWatchlistPending()
+const dialog = useTemplateRef<DialogWrapper>('dialog')
+
+watch(
+  () => isWatchlistPending(type, id),
+  async (pending) => {
+    await dialog.value?.updateComplete
+    const button = dialog.value?.shadowRoot?.querySelector<Button>('sp-button[variant="primary"]')
+    if (button) button.pending = pending
+  },
+  { flush: 'post' },
 )
 
 const { mutate: removeRequest } = useRemoveRequest()
@@ -112,6 +128,7 @@ const onWatchlistChange = () => {
 
 <template>
   <sp-dialog-wrapper
+    ref="dialog"
     :headline="data?.title"
     :headlineVisibility="isPending ? 'none' : undefined"
     dismissable

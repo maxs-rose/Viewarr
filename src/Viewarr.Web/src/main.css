@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 @import '@spectrum-web-components/styles/typography.css';
 
+:root {
+  --pending-delay: 0s;
+}
+
 /* Make `dark:` follow the app's theme (stores/theme.ts) instead of the operating system. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 

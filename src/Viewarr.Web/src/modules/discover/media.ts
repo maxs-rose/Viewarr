@@ -21,6 +21,7 @@ import {
   useQuery,
   useQueryClient,
   type QueryClient,
+  useMutationState,
 } from '@tanstack/vue-query'
 import {
   computed,
@@ -521,6 +522,17 @@ export const useRemoveFromWatchlist = () =>
       setFlag(client, 'inWatchlist', type, id, false, season)
     },
   })
+
+/** Tells whether a watchlist add or remove is still in flight, for the whole show or one season. */
+export const useWatchlistPending = () => {
+  const pending = useMutationState({
+    filters: { mutationKey: ['watchlist'], status: 'pending' },
+    select: (mutation) => mutation.state.variables as { type: MediaType; id: number; season?: number },
+  })
+
+  return (type: MediaType, id: number, season?: number) =>
+    pending.value.some((x) => x.type === type && x.id === id && x.season === season)
+}
 
 export const useRequests = () =>
   useQuery({

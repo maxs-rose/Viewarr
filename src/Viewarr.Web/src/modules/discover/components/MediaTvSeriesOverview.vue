@@ -5,6 +5,7 @@ import {
   useAddToWatchlist,
   useRemoveFromWatchlist,
   useRemoveRequest,
+  useWatchlistPending,
 } from '@/modules/discover/media'
 import { reactive } from 'vue'
 
@@ -20,6 +21,8 @@ const opened = reactive(new Set<number>())
 
 const { mutate: addToWatchlist } = useAddToWatchlist()
 const { mutate: removeFromWatchlist } = useRemoveFromWatchlist()
+
+const isWatchlistPending = useWatchlistPending()
 
 const { mutate: removeRequest } = useRemoveRequest()
 
@@ -55,6 +58,7 @@ const onWatchlistChange = (season: SeasonResponse) => {
             v-if="!details.inWatchlist"
             size="s"
             variant="secondary"
+            :pending="isWatchlistPending(MediaType.Tv, details.id, season.seasonNumber)"
             @click="onWatchlistChange(season)"
           >
             {{ watchlistText(season) }}
