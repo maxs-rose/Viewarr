@@ -8,10 +8,10 @@ public sealed class MediaRequest
     public int TmdbId { get; set; }
     public int TvdbId { get; set; }
 
-    public SonarrService Service { get; set; }
+    public required SonarrService Service { get; set; }
     public int SonarrId { get; set; }
     public int QualityProfile { get; set; }
-    public string FolderPath { get; set; }
+    public string FolderPath { get; set; } = string.Empty;
 
     public ICollection<int> Seasons { get; set; } = [];
 
