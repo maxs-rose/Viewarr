@@ -83,7 +83,7 @@ public sealed class SonarrSyncJob(
         {
             Id = series.Id,
             TvdbId = request.TvdbId,
-            Monitored = true,
+            Monitored = series.Monitored,
             Title = request.Title,
             Path = request.FolderPath,
             QualityProfileId = request.QualityProfile,
