@@ -14,6 +14,18 @@ public interface ISonarrClient
     [Get("/api")]
     Task<IApiResponse<ApiInfo>> GetApiInfo([Property(ServerNameProperty)] SonarrService server, CancellationToken ct);
 
+    [Get("/api/qualityprofile")]
+    Task<IApiResponse<List<QualityProfile>>> QualityProfiles([Property(ServerNameProperty)] SonarrService server, CancellationToken ct);
+
+    [Get("/api/rootfolder")]
+    Task<IApiResponse<List<RootFolder>>> RootFolders([Property(ServerNameProperty)] SonarrService server, CancellationToken ct);
+
+    [Get("/api/series/lookup")]
+    Task<IApiResponse<List<SeriesLookup>>> SeriesLookup(
+        [Property(ServerNameProperty)] SonarrService server,
+        SeriesLookupQuery query,
+        CancellationToken ct);
+
     internal sealed class Server : DelegatingHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
@@ -24,7 +36,7 @@ public interface ISonarrClient
             var reqUrl = request.RequestUri!.PathAndQuery;
 
             if (!string.IsNullOrWhiteSpace(service.Version) && reqUrl.StartsWith("/api/"))
-                reqUrl = $"/{service.Version}{reqUrl[4..]}";
+                reqUrl = $"/api/{service.Version}{reqUrl[4..]}";
 
             request.RequestUri = new Uri($"{service.Hostname.AbsoluteUri.TrimEnd("/")}{reqUrl}");
             request.Headers.Add("X-Api-Key", service.ApiKey);
@@ -36,4 +48,7 @@ public interface ISonarrClient
 
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(ApiInfo))]
+[JsonSerializable(typeof(List<QualityProfile>))]
+[JsonSerializable(typeof(List<SeriesLookup>))]
+[JsonSerializable(typeof(List<RootFolder>))]
 internal sealed partial class SonarrClientContext : JsonSerializerContext;

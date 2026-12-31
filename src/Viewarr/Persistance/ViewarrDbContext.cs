@@ -33,6 +33,8 @@ public abstract class ViewarrDbContext(DbContextOptions options) : DbContext(opt
 
     public DbSet<Service> Services { get; set; } = default!;
 
+    public DbSet<MediaRequest> MediaRequests { get; set; } = default!;
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);

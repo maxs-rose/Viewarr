@@ -19,6 +19,7 @@ public closed record MediaDetails
     public double VoteAverage { get; init; }
     public int VoteCount { get; init; }
     public bool InWatchlist { get; init; }
+    public bool Requested { get; init; }
     public List<Genre> Genres { get; init; } = [];
 }
 

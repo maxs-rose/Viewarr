@@ -122,14 +122,25 @@ public sealed class TmdbService(
                 MediaType.Movie => await state.client.DetailsMovie(state.id, ct),
                 _ => throw new ArgumentOutOfRangeException()
             }),
-            static async (state, x, ct) => (MediaDetails)(x switch
+            static async (state, x, ct) =>
             {
-                TvDetails tv => tv.ToResponse(await state.dbContext.Watchlists.Where(x => x.Type == state.type && x.TmdbId == state.id).FirstOrDefaultAsync(ct)),
-                MovieDetails movie => movie.ToResponse(await state.dbContext.Watchlists.Where(x => x.Type == state.type && x.TmdbId == state.id).FirstOrDefaultAsync(ct)),
-                _ => throw new ArgumentOutOfRangeException(nameof(x), x, null)
-            }),
+                var watchlist = await state.dbContext.Watchlists.Where(w => w.Type == state.type && w.TmdbId == state.id).FirstOrDefaultAsync(ct);
+                var requests = await state.dbContext.MediaRequests.AsNoTracking().Where(r => r.Type == state.type && r.TmdbId == state.id).ToListAsync(ct);
+
+                return (MediaDetails)(x switch
+                {
+                    TvDetails tv => tv.ToResponse(watchlist, requests),
+                    MovieDetails movie => movie.ToResponse(watchlist, requests),
+                    _ => throw new ArgumentOutOfRangeException(nameof(x), x, null)
+                });
+            },
             (type, id, client, dbContext),
             ct);
+    }
+
+    public void ClearDetails(MediaType type, int id)
+    {
+        cache.Remove(DetailKey(type, id));
     }
 
     private async Task<R?> GetOrCache<T, R, S>(

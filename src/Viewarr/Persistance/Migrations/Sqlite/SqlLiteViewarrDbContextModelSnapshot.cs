@@ -15,7 +15,7 @@ partial class SqlLiteViewarrDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230215652_AddServices";
+    public override string LastMigrationId => "20261231162046_AddMediaRequests";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -23,6 +23,54 @@ partial class SqlLiteViewarrDbContextModelSnapshot : ModelSnapshot
         modelBuilder
             .HasDefaultSchema("viewarr")
             .HasAnnotation("ProductVersion", "11.0.1");
+
+        modelBuilder.Entity("Viewarr.Modules.Discover.Persistance.Models.MediaRequest", b =>
+            {
+                b.Property<int>("TmdbId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Type")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("ServiceId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("AddedDate")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("FolderPath")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("PosterPath")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("QualityProfile")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("ReleaseDate")
+                    .HasColumnType("TEXT");
+
+                b.PrimitiveCollection<string>("Seasons")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("SonarrId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("TvdbId")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("TmdbId", "Type", "ServiceId");
+
+                b.HasIndex("ServiceId");
+
+                b.ToTable("MediaRequests", "viewarr");
+            });
 
         modelBuilder.Entity("Viewarr.Modules.Discover.Persistance.Models.Service", b =>
             {
@@ -146,6 +194,17 @@ partial class SqlLiteViewarrDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.HasDiscriminator().HasValue("Sonarr");
+            });
+
+        modelBuilder.Entity("Viewarr.Modules.Discover.Persistance.Models.MediaRequest", b =>
+            {
+                b.HasOne("Viewarr.Modules.Discover.Persistance.Models.SonarrService", "Service")
+                    .WithMany()
+                    .HasForeignKey("ServiceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Service");
             });
 #pragma warning restore 612, 618
     }

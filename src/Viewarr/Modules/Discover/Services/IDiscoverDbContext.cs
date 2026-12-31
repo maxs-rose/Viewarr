@@ -7,6 +7,7 @@ public interface IDiscoverDbContext
 {
     DbSet<Watchlist> Watchlists { get; }
     DbSet<Service> Services { get; }
+    DbSet<MediaRequest> MediaRequests { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

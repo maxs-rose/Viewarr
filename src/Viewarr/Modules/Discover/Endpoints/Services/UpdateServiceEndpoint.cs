@@ -7,6 +7,7 @@ using Viewarr.Modules.Discover.Contracts.Responses;
 using Viewarr.Modules.Discover.Mappers;
 using Viewarr.Modules.Discover.Persistance.Models;
 using Viewarr.Modules.Discover.Services;
+using SonarrService = Viewarr.Modules.Discover.Persistance.Models.SonarrService;
 
 namespace Viewarr.Modules.Discover.Endpoints.Services;
 
