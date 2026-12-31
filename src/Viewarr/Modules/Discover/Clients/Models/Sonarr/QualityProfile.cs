@@ -24,4 +24,8 @@ public sealed record SeriesLookupQuery
 public sealed record SeriesLookup(
     int TmdbId,
     int TvdbId,
-    string Folder);
+    string Folder)
+{
+    public string? SeriesType { get; set; }
+    public List<Season> Seasons { get; init; } = [];
+}

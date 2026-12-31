@@ -26,6 +26,25 @@ public interface ISonarrClient
         SeriesLookupQuery query,
         CancellationToken ct);
 
+    [Get("/api/series")]
+    Task<IApiResponse<List<Series>>> GetSeries(
+        [Property(ServerNameProperty)] SonarrService server,
+        [Query] int? tvdbId,
+        CancellationToken ct);
+
+    [Post("/api/series")]
+    Task<IApiResponse<Series>> SeriesAdd(
+        [Property(ServerNameProperty)] SonarrService server,
+        [Body] Series query,
+        CancellationToken ct);
+
+    [Put("/api/series/{id}")]
+    Task<IApiResponse<Series>> SeriesUpdate(
+        [Property(ServerNameProperty)] SonarrService server,
+        int id,
+        [Body] Series query,
+        CancellationToken ct);
+
     internal sealed class Server : DelegatingHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
@@ -51,4 +70,6 @@ public interface ISonarrClient
 [JsonSerializable(typeof(List<QualityProfile>))]
 [JsonSerializable(typeof(List<SeriesLookup>))]
 [JsonSerializable(typeof(List<RootFolder>))]
+[JsonSerializable(typeof(List<Series>))]
+[JsonSerializable(typeof(Series))]
 internal sealed partial class SonarrClientContext : JsonSerializerContext;

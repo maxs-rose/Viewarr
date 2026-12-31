@@ -2,6 +2,7 @@ using FastEndpoints;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Viewarr.Modules.Discover.Endpoints.Tmdb;
+using Viewarr.Modules.Discover.Jobs;
 using Viewarr.Modules.Discover.Services;
 
 namespace Viewarr.Modules.Discover.Endpoints.Requests;
@@ -23,14 +24,18 @@ public sealed class MakeMediaRequestEndpoint(
         Group<DiscoveryGroup>();
     }
 
-    public override Task<Results<Accepted, NotFound, BadRequest<string>>> ExecuteAsync(MediaRequest req, CancellationToken ct)
+    public override async Task<Results<Accepted, NotFound, BadRequest<string>>> ExecuteAsync(MediaRequest req, CancellationToken ct)
     {
-        return req.Type switch
+        var result = req.Type switch
         {
-            MediaType.Tv => TvRequest(req, ct),
-            MediaType.Movie => MovieRequest(),
+            MediaType.Tv => await TvRequest(req, ct),
+            MediaType.Movie => await MovieRequest(),
             _ => throw new ArgumentOutOfRangeException()
         };
+
+        await new SonarrSync().QueueJobAsync(expireOn: DateTime.UtcNow.AddMinutes(5), ct: ct);
+
+        return result;
     }
 
     private async Task<Results<Accepted, NotFound, BadRequest<string>>> TvRequest(MediaRequest req, CancellationToken ct)
