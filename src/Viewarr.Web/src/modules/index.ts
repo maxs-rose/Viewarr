@@ -47,7 +47,7 @@ export const modules: [AppModule, ...AppModule[]] = [
       {
         name: 'discover-requests',
         path: 'requests',
-        component: () => import('@/modules/discover/pages/PlaceholderView.vue'),
+        component: () => import('@/modules/discover/pages/discover/RequestsView.vue'),
       },
       {
         name: 'discover-settings',

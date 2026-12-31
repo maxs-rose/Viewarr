@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { MediaType, type MediaDetailsMediaDetailsTv, type SeasonResponse } from '@/lib/clients/Api'
 import MediaSeasonEpisodes from '@/modules/discover/components/MediaSeasonEpisodes.vue'
-import { useAddToWatchlist, useRemoveFromWatchlist } from '@/modules/discover/media'
+import {
+  useAddToWatchlist,
+  useRemoveFromWatchlist,
+  useRemoveRequest,
+} from '@/modules/discover/media'
 import { reactive } from 'vue'
 
 type Props = {
@@ -10,10 +14,22 @@ type Props = {
 
 const { details } = defineProps<Props>()
 
+const emit = defineEmits<{ request: [season: number] }>()
+
 const opened = reactive(new Set<number>())
 
 const { mutate: addToWatchlist } = useAddToWatchlist()
 const { mutate: removeFromWatchlist } = useRemoveFromWatchlist()
+
+const { mutate: removeRequest } = useRemoveRequest()
+
+const onRequestChange = (season: SeasonResponse) => {
+  if (season.requested) {
+    removeRequest({ id: details.id, type: MediaType.Tv, season: season.seasonNumber })
+  } else {
+    emit('request', season.seasonNumber)
+  }
+}
 
 const watchlistText = (season: SeasonResponse) =>
   season.inWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'
@@ -43,7 +59,14 @@ const onWatchlistChange = (season: SeasonResponse) => {
           >
             {{ watchlistText(season) }}
           </sp-button>
-          <sp-button size="s" variant="secondary">Request Season</sp-button>
+          <sp-button
+            v-if="!details.requested"
+            size="s"
+            variant="secondary"
+            @click="onRequestChange(season)"
+          >
+            {{ season.requested ? 'Remove Request' : 'Request Season' }}
+          </sp-button>
         </div>
         <sp-accordion>
           <sp-accordion-item

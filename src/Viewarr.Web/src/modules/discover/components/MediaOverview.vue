@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { MediaType } from '@/lib/clients/Api'
 import MediaLoding from '@/modules/discover/components/MediaLoding.vue'
+import RequestDialog from '@/modules/discover/components/RequestDialog.vue'
 import MediaTvSeriesOverview from '@/modules/discover/components/MediaTvSeriesOverview.vue'
 import {
   heroUrl,
@@ -8,8 +9,9 @@ import {
   useAddToWatchlist,
   useMedia,
   useRemoveFromWatchlist,
+  useRemoveRequest,
 } from '@/modules/discover/media'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 type Props = {
   id: number
@@ -24,6 +26,30 @@ const { mutate: removeFromWatchlist } = useRemoveFromWatchlist()
 const watchlistText = computed(() =>
   data.value?.inWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist',
 )
+
+const { mutate: removeRequest } = useRemoveRequest()
+
+const requestText = computed(() => {
+  if (data.value?.type !== 'MediaDetailsTv') return undefined
+  return data.value.requested ? 'Remove Request' : 'Request'
+})
+
+const requestSeason = ref<number>()
+const requestOpen = ref(false)
+const attempt = ref(0)
+
+const openRequest = (season?: number) => {
+  attempt.value++
+  requestSeason.value = season
+  requestOpen.value = true
+}
+
+const onRequestChange = () => {
+  if (!data.value) return
+
+  if (data.value.requested) removeRequest({ id: data.value.id, type })
+  else openRequest()
+}
 
 const poster = computed(() => posterUrl(data.value?.posterPath))
 const backdrop = computed(() => heroUrl(data.value?.backdropPath))
@@ -93,8 +119,9 @@ const onWatchlistChange = () => {
     mode="fullscreen"
     cancelLabel="Close"
     :secondaryLabel="isPending || !data ? undefined : watchlistText"
-    :confirmLabel="isPending || !data ? undefined : 'Request'"
+    :confirmLabel="isPending ? undefined : requestText"
     @secondary="onWatchlistChange"
+    @confirm="onRequestChange"
   >
     <div v-if="!isPending && data" class="relative isolate">
       <img
@@ -164,8 +191,29 @@ const onWatchlistChange = () => {
           </div>
         </dl>
 
-        <MediaTvSeriesOverview v-if="data.type === 'MediaDetailsTv'" :details="data" />
+        <MediaTvSeriesOverview
+          v-if="data.type === 'MediaDetailsTv'"
+          :details="data"
+          @request="openRequest"
+        />
       </div>
+
+      <sp-overlay
+        type="modal"
+        :open.prop="requestOpen"
+        @sp-opened.stop
+        @sp-closed.stop.self="() => (requestOpen = false)"
+        @close.stop
+      >
+        <RequestDialog
+          v-if="attempt"
+          :key="attempt"
+          :type="type"
+          :id="id"
+          :season="requestSeason"
+          @close="() => (requestOpen = false)"
+        />
+      </sp-overlay>
     </div>
     <MediaLoding v-else />
   </sp-dialog-wrapper>

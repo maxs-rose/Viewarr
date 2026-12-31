@@ -39,6 +39,7 @@ public sealed class GetTvEndpoint(IMemoryCache cache, ITmdbClient client)
 
         var query = req.ToQuery(
             AnyOf(req.Genres),
+            AnyOf([10767]),
             AnyOf(req.Status?.Select(x => (int)x)),
             AnyOf(keywords),
             excludeKeywords.Count > 0 ? string.Join(',', excludeKeywords) : null,

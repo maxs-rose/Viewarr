@@ -1,11 +1,13 @@
 <script lang="ts" setup>
 import GridContent from '@/modules/discover/components/GridContent.vue'
-import {useWatchlistItems} from '@/modules/discover/media'
+import {useRefreshLists, useWatchlistItems} from '@/modules/discover/media'
 import {computed} from 'vue'
 
 const {items, isPending, isError, refetch} = useWatchlistItems()
 
 const columns = computed(() => Math.ceil(items.value.length / 2))
+
+const refreshLists = useRefreshLists()
 </script>
 
 <template>
@@ -25,7 +27,7 @@ const columns = computed(() => Math.ceil(items.value.length / 2))
             :title="item.title"
             :type="item.type"
             :year="item.year"
-            @closed="refetch"
+            @closed="refreshLists"
         />
       </ul>
     </div>

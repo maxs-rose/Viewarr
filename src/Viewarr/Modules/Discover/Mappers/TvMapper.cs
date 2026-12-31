@@ -26,6 +26,7 @@ internal static partial class TvMapper
     public static partial DiscoveryTvQuery ToQuery(
         this DiscoverTvRequest source,
         string? withGenres,
+        string? withoutGenres,
         string? withStatus,
         string? withKeywords,
         string? withoutKeywords,

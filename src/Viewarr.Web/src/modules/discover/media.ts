@@ -9,7 +9,9 @@ import {
   type GetMovieEndpointParams,
   type GetTvEndpointParams,
   type MediaDetails,
+  type MediaRequest,
   type Pagination,
+  type WatchlistItem,
 } from '@/lib/clients/Api'
 import { useApi } from '@/lib/useApi'
 import {
@@ -17,6 +19,7 @@ import {
   useInfiniteQuery,
   useMutation,
   useQuery,
+  useQueryClient,
   type QueryClient,
 } from '@tanstack/vue-query'
 import {
@@ -372,15 +375,28 @@ const mediaQuery = (type: MediaType, id: number) => ({
 export const useMedia = (type: MediaType, id: number, enabled: MaybeRefOrGetter<boolean>) =>
   useQuery({ ...mediaQuery(type, id), enabled })
 
+const toTypedItems = (list: WatchlistItem[]) =>
+  list.map(({ type, id, title, releaseDate, posterPath }) => ({
+    type,
+    ...toItem(id, title, releaseDate, posterPath),
+  }))
+
 export const useWatchlistItems = () => {
   const { data, isPending, isError, refetch } = useWatchlist()
 
-  const items = computed(() =>
-    (data.value ?? []).map(({ type, id, title, releaseDate, posterPath }) => ({
-      type,
-      ...toItem(id, title, releaseDate, posterPath),
-    })),
-  )
+  const items = computed(() => toTypedItems(data.value ?? []))
+
+  return { items, isPending, isError, refetch }
+}
+
+export const useRequestItems = () => {
+  const { data, isPending, isError, refetch } = useRequests()
+
+  // A show requested on several servers is listed once for each.
+  const items = computed(() => {
+    const unique = new Map((data.value ?? []).map((x) => [`${x.type}-${x.id}`, x]))
+    return toTypedItems([...unique.values()])
+  })
 
   return { items, isPending, isError, refetch }
 }
@@ -414,25 +430,43 @@ export const useGenres = (type: MediaType) =>
     },
   })
 
-const setInWatchlist = (
+const listOf = { inWatchlist: 'watchlist', requested: 'requests' } as const
+
+/** Fetches the lists that have changed since they were loaded. */
+export const useRefreshLists = () => {
+  const client = useQueryClient()
+
+  return () =>
+    Object.values(listOf).forEach((list) =>
+      client.refetchQueries({ queryKey: [list], predicate: (query) => query.state.isInvalidated }),
+    )
+}
+
+/** Marks the cached details, so the buttons change without fetching them again. */
+const setFlag = (
   client: QueryClient,
+  flag: keyof typeof listOf,
   type: MediaType,
   id: number,
-  inWatchlist: boolean,
+  value: boolean,
   season?: number,
-) =>
+) => {
+  // Only marked for now, so a card doesn't vanish from under its open overview.
+  client.invalidateQueries({ queryKey: [listOf[flag]], refetchType: 'none' })
+
   client.setQueryData<MediaDetails>(['media', type, 'details', id], (data) => {
     if (!data) return data
-    if (data.type !== 'MediaDetailsTv') return { ...data, inWatchlist }
+    if (data.type !== 'MediaDetailsTv') return { ...data, [flag]: value }
 
     const seasons = data.seasons.map((x) =>
-      season === undefined || x.seasonNumber === season ? { ...x, inWatchlist } : x,
+      season === undefined || x.seasonNumber === season ? { ...x, [flag]: value } : x,
     )
 
-    const wholeShow = season === undefined ? inWatchlist : seasons.every((x) => x.inWatchlist)
+    const wholeShow = season === undefined ? value : seasons.every((x) => x[flag])
 
-    return { ...data, seasons, inWatchlist: wholeShow }
+    return { ...data, seasons, [flag]: wholeShow }
   })
+}
 
 export const useWatchlist = () =>
   useQuery({
@@ -463,7 +497,7 @@ export const useAddToWatchlist = () =>
     onSuccess: (status, { type, id, season }, _, { client }) => {
       if (status !== 202) return
 
-      setInWatchlist(client, type, id, true, season)
+      setFlag(client, 'inWatchlist', type, id, true, season)
     },
   })
 
@@ -484,7 +518,81 @@ export const useRemoveFromWatchlist = () =>
     onSuccess: (status, { type, id, season }, _, { client }) => {
       if (status !== 202) return
 
-      setInWatchlist(client, type, id, false, season)
+      setFlag(client, 'inWatchlist', type, id, false, season)
+    },
+  })
+
+export const useRequests = () =>
+  useQuery({
+    queryKey: ['requests'],
+    // As with the watchlist, so a card doesn't vanish from under its open overview.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    queryFn: async ({ signal }) => {
+      const res = await useApi().discovery.getMediaRequestsEndpoint({ signal })
+
+      if (!res.ok) throw new Error('Failed to fetch requests')
+
+      return res.data
+    },
+  })
+
+export const useQualityProfiles = (server: MaybeRefOrGetter<string>) =>
+  useQuery({
+    queryKey: ['discovery', 'profiles', computed(() => toValue(server))] as const,
+    enabled: () => !!toValue(server),
+    queryFn: async ({ signal }) => {
+      const res = await useApi().discovery.sonarrProfilesEndpoint(
+        { server: toValue(server) },
+        { signal },
+      )
+
+      if (!res.ok) throw new Error('Failed to fetch quality profiles')
+
+      return res.data
+    },
+  })
+
+export const useRequestMedia = () =>
+  useMutation({
+    mutationKey: ['requests', 'add'],
+    mutationFn: async (request: MediaRequest) => {
+      const res = await useApi().discovery.makeMediaRequestEndpoint(request)
+
+      return res.status
+    },
+    onSuccess: (status, { type, tmdbId, season }, _, { client }) => {
+      if (status !== 202) return
+
+      setFlag(client, 'requested', type, tmdbId, true, season ?? undefined)
+    },
+  })
+
+export const useRemoveRequest = () =>
+  useMutation({
+    mutationKey: ['requests', 'remove'],
+    mutationFn: async ({ type, id, season }: { type: MediaType; id: number; season?: number }) => {
+      const api = useApi()
+      const services = await api.discovery.listServicesEndpoint()
+
+      if (!services.ok) throw new Error('Failed to fetch connections')
+
+      // The details don't say which server a request is on, so it is removed from all of them.
+      const results = await Promise.all(
+        services.data
+          .filter((service) => service.$type === 'SonarrServiceConfigurationResponse')
+          .map(({ name }) =>
+            api.discovery.removeMediaRequestEndpoint({ type, tmdbId: id, service: name, season }),
+          ),
+      )
+
+      // A server without the request answers 404.
+      return results.some((res) => res.ok)
+    },
+    onSuccess: (removed, { type, id, season }, _, { client }) => {
+      if (!removed) return
+
+      setFlag(client, 'requested', type, id, false, season)
     },
   })
 
